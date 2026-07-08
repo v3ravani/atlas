@@ -1,0 +1,22 @@
+[
+  {"id": "nuc-zaporizhzhia", "name": "Zaporizhzhia Nuclear Power Plant", "country": "Ukraine", "type": "Nuclear Power Plant", "operator": "Energoatom", "lat": 47.5133, "lon": 34.5858},
+  {"id": "nuc-kashiwazaki", "name": "Kashiwazaki-Kariwa Nuclear Power Plant", "country": "Japan", "type": "Nuclear Power Plant", "operator": "Tokyo Electric Power Company", "lat": 37.4283, "lon": 138.5967},
+  {"id": "nuc-bruce", "name": "Bruce Nuclear Generating Station", "country": "Canada", "type": "Nuclear Power Plant", "operator": "Bruce Power", "lat": 44.3253, "lon": -81.5997},
+  {"id": "nuc-gravelines", "name": "Gravelines Nuclear Power Station", "country": "France", "type": "Nuclear Power Plant", "operator": "Électricité de France (EDF)", "lat": 51.0153, "lon": 2.1361},
+  {"id": "nuc-hanul", "name": "Hanul Nuclear Power Plant", "country": "South Korea", "type": "Nuclear Power Plant", "operator": "Korea Hydro & Nuclear Power", "lat": 37.0872, "lon": 129.3839},
+  {"id": "nuc-fuqing", "name": "Fuqing Nuclear Power Plant", "country": "China", "type": "Nuclear Power Plant", "operator": "China National Nuclear Corporation", "lat": 25.4356, "lon": 119.4442},
+  {"id": "nuc-kudankulam", "name": "Kudankulam Nuclear Power Plant", "country": "India", "type": "Nuclear Power Plant", "operator": "Nuclear Power Corporation of India", "lat": 8.1689, "lon": 77.7122},
+  {"id": "nuc-paloverde", "name": "Palo Verde Generating Station", "country": "United States", "type": "Nuclear Power Plant", "operator": "Arizona Public Service", "lat": 33.3986, "lon": -112.8642},
+  {"id": "nuc-sellafield", "name": "Sellafield Fuel Reprocessing Facility", "country": "United Kingdom", "type": "Fuel Cycle Facility", "operator": "Nuclear Decommissioning Authority", "lat": 54.4206, "lon": -3.4975},
+  {"id": "nuc-oakridge", "name": "Oak Ridge National Laboratory", "country": "United States", "type": "Nuclear Research Facility", "operator": "US Department of Energy", "lat": 35.9311, "lon": -84.3100},
+  {"id": "nuc-dimona", "name": "Negev Nuclear Research Center (Dimona)", "country": "Israel", "type": "Nuclear Research Facility", "operator": "Israel Atomic Energy Commission", "lat": 31.0014, "lon": 35.1467},
+  {"id": "nuc-natanz", "name": "Natanz Uranium Enrichment Facility", "country": "Iran", "type": "Fuel Enrichment Facility", "operator": "Atomic Energy Organization of Iran", "lat": 33.7222, "lon": 51.7222},
+  {"id": "nuc-bushehr", "name": "Bushehr Nuclear Power Plant", "country": "Iran", "type": "Nuclear Power Plant", "operator": "Nuclear Power Production and Development Co.", "lat": 28.8292, "lon": 50.8872},
+  {"id": "nuc-leningrad", "name": "Leningrad Nuclear Power Plant", "country": "Russia", "type": "Nuclear Power Plant", "operator": "Rosenergoatom", "lat": 59.8425, "lon": 29.0456},
+  {"id": "nuc-cattenom", "name": "Cattenom Nuclear Power Plant", "country": "France", "type": "Nuclear Power Plant", "operator": "Électricité de France (EDF)", "lat": 49.4158, "lon": 6.2181},
+  {"id": "nuc-braidwood", "name": "Braidwood Generating Station", "country": "United States", "type": "Nuclear Power Plant", "operator": "Constellation Energy", "lat": 41.2436, "lon": -88.2292},
+  {"id": "nuc-qinshan", "name": "Qinshan Nuclear Power Plant", "country": "China", "type": "Nuclear Power Plant", "operator": "China National Nuclear Corporation", "lat": 30.4361, "lon": 120.9575},
+  {"id": "nuc-fukushima", "name": "Fukushima Daiichi Nuclear Power Station", "country": "Japan", "type": "Nuclear Power Plant (Decommissioning)", "operator": "Tokyo Electric Power Company", "lat": 37.4214, "lon": 141.0325},
+  {"id": "nuc-chernobyl", "name": "Chernobyl Nuclear Power Plant", "country": "Ukraine", "type": "Nuclear Power Plant (Decommissioned)", "operator": "State Agency of Ukraine on Exclusion Zone", "lat": 51.3896, "lon": 30.0997},
+  {"id": "nuc-kaiga", "name": "Kaiga Generating Station", "country": "India", "type": "Nuclear Power Plant", "operator": "Nuclear Power Corporation of India", "lat": 14.8631, "lon": 74.4378}
+]

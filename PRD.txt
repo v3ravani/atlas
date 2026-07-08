@@ -1,0 +1,830 @@
+# PROJECT REQUIREMENTS DOCUMENT (PRD)
+
+Project Name
+ATLAS
+
+Version
+1.0
+
+Project Type
+Desktop-only Geospatial Intelligence Platform
+
+--------------------------------------------------------------------------------
+PROJECT VISION
+--------------------------------------------------------------------------------
+
+Atlas is a premium desktop geospatial intelligence platform inspired by enterprise
+GIS software like Palantir, ArcGIS, Cesium, and Google Earth.
+
+The goal is NOT to recreate Palantir.
+
+The goal is to build a product that looks like it could exist inside a modern
+enterprise software company.
+
+Everything should feel handcrafted.
+
+The first impression should be
+
+"This doesn't look like a portfolio project."
+
+Instead, it should feel like a production enterprise application.
+
+Every interaction must feel intentional.
+
+Every animation must have purpose.
+
+Every spacing value should be consistent.
+
+Every component should look custom built.
+
+The interface must never resemble
+
+• AI generated dashboard
+• Generic Tailwind template
+• Vibe coded project
+• Student dashboard
+• Bootstrap website
+• Admin panel
+• SaaS landing page
+
+--------------------------------------------------------------------------------
+DESIGN LANGUAGE
+--------------------------------------------------------------------------------
+
+Design Style
+
+Minimal
+
+Elegant
+
+Professional
+
+Enterprise
+
+Information Dense
+
+Not visually noisy
+
+Lots of whitespace
+
+Small typography
+
+Thin borders
+
+Muted colors
+
+Soft shadows
+
+No gradients
+
+No neon
+
+No glow
+
+No glassmorphism everywhere
+
+Rounded corners between 8-10px only
+
+Animation should communicate state.
+
+Never decorate.
+
+--------------------------------------------------------------------------------
+COLOR SYSTEM
+--------------------------------------------------------------------------------
+
+Primary Background
+
+#09090B
+
+Secondary Background
+
+#111215
+
+Cards
+
+#17181C
+
+Floating Header
+
+#141518
+
+Borders
+
+rgba(255,255,255,0.08)
+
+Primary Text
+
+#FAFAFA
+
+Secondary Text
+
+#A1A1AA
+
+Muted Text
+
+#71717A
+
+Hover
+
+rgba(255,255,255,0.05)
+
+Accent
+
+#58C4FF
+
+Danger
+
+#EF4444
+
+Warning
+
+#F59E0B
+
+Success
+
+#22C55E
+
+Selection
+
+rgba(88,196,255,0.15)
+
+--------------------------------------------------------------------------------
+TYPOGRAPHY
+--------------------------------------------------------------------------------
+
+Primary Font
+
+Geist
+
+Fallback
+
+Inter
+
+Font Sizes
+
+12
+13
+14
+16
+20
+24
+32
+
+No oversized headings.
+
+Spacing creates hierarchy.
+
+--------------------------------------------------------------------------------
+WINDOW LAYOUT
+--------------------------------------------------------------------------------
+
+The application occupies the full desktop viewport.
+
+No mobile support.
+
+No tablet support.
+
+Layout
+
+----------------------------------------------------
+
+          Floating Navigation
+
+----------------------------------------------------
+
+Sidebar        3D Globe
+
+Sidebar        3D Globe
+
+Sidebar        3D Globe
+
+----------------------------------------------------
+
+Floating notification area
+
+Bottom right
+
+----------------------------------------------------
+
+The globe occupies approximately 75% of the application.
+
+Sidebar occupies approximately 340 pixels.
+
+--------------------------------------------------------------------------------
+FLOATING HEADER
+--------------------------------------------------------------------------------
+
+Position
+
+Centered
+
+Floating
+
+Not attached to screen edges
+
+Contains
+
+Logo
+
+Satellite
+
+Military
+
+Missiles
+
+Search
+
+Settings
+
+User should immediately understand
+
+These are three workspaces.
+
+Navigation should animate with
+
+Subtle opacity
+
+Subtle movement
+
+No scaling
+
+No bounce
+
+--------------------------------------------------------------------------------
+LEFT SIDEBAR
+--------------------------------------------------------------------------------
+
+Always visible.
+
+Collapsible.
+
+Smooth animation.
+
+Contains contextual information only.
+
+No unnecessary widgets.
+
+Should resemble professional GIS software.
+
+Spacing should remain extremely clean.
+
+Cards should align perfectly.
+
+No different card widths.
+
+Sections
+
+Search
+
+Filters
+
+Information
+
+Legend
+
+Statistics
+
+Selected Object
+
+--------------------------------------------------------------------------------
+GLOBE
+--------------------------------------------------------------------------------
+
+Use
+
+CesiumJS
+
+Do NOT build globe manually.
+
+Use realistic Earth rendering.
+
+Use high resolution imagery.
+
+Enable
+
+Terrain
+
+Atmosphere
+
+Day/Night lighting
+
+Sun position
+
+Earth rotation
+
+Optional clouds
+
+Disable unnecessary labels.
+
+Camera movement
+
+Smooth
+
+Physics based
+
+Ease in
+
+Ease out
+
+Zoom
+
+Rotate
+
+Pan
+
+Tilt
+
+Double click
+
+Fly to location
+
+Never instantly teleport camera.
+
+--------------------------------------------------------------------------------
+MAP PROVIDERS
+--------------------------------------------------------------------------------
+
+Use Cesium Ion.
+
+Provides
+
+Satellite imagery
+
+Terrain
+
+3D globe
+
+Lighting
+
+Imagery layers
+
+Alternative providers
+
+Bing Maps imagery
+
+OpenStreetMap
+
+Natural Earth
+
+MapTiler
+
+ArcGIS Online
+
+Support switching imagery.
+
+Example
+
+Satellite
+
+Political
+
+Terrain
+
+Night
+
+Dark
+
+--------------------------------------------------------------------------------
+SATELLITE WORKSPACE
+--------------------------------------------------------------------------------
+
+Purpose
+
+Visualize live public satellite positions.
+
+DATA
+
+Use
+
+CelesTrak
+
+https://celestrak.org
+
+Download TLE files.
+
+Calculate positions using
+
+Python
+
+Skyfield
+
+sgp4
+
+Refresh every few minutes.
+
+Display
+
+Orbit
+
+Altitude
+
+Velocity
+
+Ground track
+
+Coverage
+
+Coverage Overlay
+
+Current
+
+Red
+
+Next 3 Hours
+
+Yellow
+
+Outside
+
+Green
+
+Hover
+
+Satellite name
+
+Altitude
+
+Velocity
+
+Country
+
+Launch year
+
+Click
+
+Highlight orbit
+
+Move camera
+
+Show details
+
+--------------------------------------------------------------------------------
+MILITARY INSTALLATIONS
+--------------------------------------------------------------------------------
+
+Purpose
+
+Display public military-related infrastructure.
+
+Data Sources
+
+OpenStreetMap
+
+Overpass API
+
+Natural Earth
+
+OurAirports
+
+GeoNames
+
+Public government datasets where available
+
+Display
+
+Military bases
+
+Air bases
+
+Naval bases
+
+Airports
+
+Ports
+
+Borders
+
+Markers
+
+Minimal
+
+Tiny
+
+Professional
+
+No emoji
+
+No colorful icons
+
+Country Borders
+
+Thin white lines
+
+Labels appear only after zoom.
+
+--------------------------------------------------------------------------------
+MISSILE WORKSPACE
+--------------------------------------------------------------------------------
+
+Purpose
+
+Educational reference.
+
+Public specifications only.
+
+Data Sources
+
+CSIS Missile Threat
+
+https://missilethreat.csis.org
+
+Federation of American Scientists
+
+https://fas.org
+
+Wikipedia
+
+Jane's public information (where legally available)
+
+Store locally
+
+missiles.json
+
+Each missile
+
+Name
+
+Country
+
+Manufacturer
+
+Launch platform
+
+Type
+
+Weight
+
+Length
+
+Diameter
+
+Warhead
+
+Speed
+
+Range
+
+Guidance
+
+Service entry
+
+Image
+
+Description
+
+Selecting a missile
+
+Displays
+
+General information
+
+Approximate maximum range visualization from a chosen location
+
+Country
+
+Reference information
+
+No targeting features.
+
+--------------------------------------------------------------------------------
+COUNTRY DATA
+--------------------------------------------------------------------------------
+
+Natural Earth
+
+https://www.naturalearthdata.com
+
+GeoJSON
+
+Country polygons
+
+Borders
+
+Centroids
+
+Names
+
+ISO Codes
+
+Flags
+
+--------------------------------------------------------------------------------
+AIRPORT DATA
+--------------------------------------------------------------------------------
+
+OurAirports
+
+https://ourairports.com/data
+
+Use
+
+airports.csv
+
+Convert to JSON.
+
+--------------------------------------------------------------------------------
+SEARCH
+--------------------------------------------------------------------------------
+
+CTRL + K
+
+Instant.
+
+Searches
+
+Countries
+
+Cities
+
+Bases
+
+Satellites
+
+Missiles
+
+Airports
+
+Ports
+
+Results grouped.
+
+Keyboard navigation.
+
+--------------------------------------------------------------------------------
+ANIMATIONS
+--------------------------------------------------------------------------------
+
+180-220ms
+
+Ease Out
+
+Fade
+
+Slide
+
+Camera Fly
+
+No spring animations.
+
+No bounce.
+
+--------------------------------------------------------------------------------
+LOADING
+--------------------------------------------------------------------------------
+
+Skeleton loading.
+
+No spinner.
+
+Load globe first.
+
+Then overlays.
+
+Then markers.
+
+Then sidebar.
+
+--------------------------------------------------------------------------------
+LOCAL STORAGE
+--------------------------------------------------------------------------------
+
+Remember
+
+Camera position
+
+Selected workspace
+
+Theme
+
+Visible layers
+
+Sidebar state
+
+Last search
+
+--------------------------------------------------------------------------------
+TECH STACK
+--------------------------------------------------------------------------------
+
+Frontend
+
+React
+
+TypeScript
+
+Vite
+
+Tailwind CSS
+
+CesiumJS
+
+Framer Motion
+
+React Icons
+
+Backend
+
+Python
+
+FastAPI
+
+Skyfield
+
+sgp4
+
+Data Processing
+
+GeoPandas
+
+Shapely
+
+Storage
+
+JSON
+
+GeoJSON
+
+CSV
+
+TLE
+
+No database.
+
+--------------------------------------------------------------------------------
+PROJECT STRUCTURE
+--------------------------------------------------------------------------------
+
+frontend/
+
+components/
+
+layout/
+
+globe/
+
+sidebar/
+
+header/
+
+cards/
+
+search/
+
+hooks/
+
+pages/
+
+services/
+
+animations/
+
+styles/
+
+assets/
+
+backend/
+
+api/
+
+utils/
+
+services/
+
+data/
+
+countries/
+
+military/
+
+missiles/
+
+satellites/
+
+terrain/
+
+--------------------------------------------------------------------------------
+QUALITY STANDARD
+--------------------------------------------------------------------------------
+
+The UI should feel comparable to products made by teams at Palantir, ArcGIS, Linear, Vercel, or Figma.
+
+Every spacing value should follow an 8px grid.
+
+Every border should align perfectly.
+
+No inconsistent padding.
+
+No generic components.
+
+No default browser styles.
+
+No unnecessary colors.
+
+No unnecessary icons.
+
+Every interaction should feel deliberate.
+
+Performance should remain smooth at 60 FPS.
+
+The application should be polished enough that a recruiter could reasonably mistake it for an internal enterprise geospatial tool built by a professional frontend team.

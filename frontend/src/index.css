@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
+
+
+@theme {
+  --color-background-primary: #09090B;
+  --color-background-secondary: #111215;
+  --color-background-cards: #17181C;
+  --color-background-header: #141518;
+  --color-accent: #E4E4E7;
+  --color-border: rgba(255,255,255,0.08);
+  --color-text-primary: #FAFAFA;
+  --color-text-secondary: #A1A1AA;
+  --color-text-muted: #71717A;
+  --color-danger: #EF4444;
+  --color-warning: #F59E0B;
+  --color-success: #22C55E;
+  --color-hover: rgba(255,255,255,0.05);
+  --color-selection: rgba(255,255,255,0.08);
+  
+  --font-sans: "Outfit", "Inter", sans-serif;
+  --font-mono: "Share Tech Mono", monospace;
+  --border-radius-default: 8px;
+}
+
+@layer base {
+  body {
+    @apply bg-background-primary text-text-primary font-sans antialiased overflow-hidden select-none;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  #root {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* Custom Scrollbar Styles for professional GIS feel */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111215;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Cesium Overrides for dark minimalist aesthetic */
+.cesium-viewer-bottom {
+  display: none !important; /* Hide credits for visual cleanliness */
+}
+
+.cesium-viewer {
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #09090B !important;
+}
+
+.cesium-viewer-timelineContainer, 
+.cesium-viewer-animationContainer, 
+.cesium-viewer-fullscreenContainer {
+  display: none !important; /* Disable timeline widgets since we manage simulation speed in sidebar settings */
+}
+
+/* Custom focus ring for keyboard accessibility */
+.focus-ring {
+  @apply focus:outline-none focus:ring-1 focus:ring-white/20 focus:ring-offset-1 focus:ring-offset-background-primary;
+}
+
+/* Modern, smooth transition utility */
+.transition-custom {
+  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Marquee Scrolling Ticker */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee 45s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}

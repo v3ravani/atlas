@@ -1,0 +1,703 @@
+# Atlas PRD v2 — Unified Intelligence Workspace
+
+> **This PRD completely replaces all previous versions.**
+>
+> Discard the previous architecture containing separate **Satellite**, **Military Installations**, **Missile Explorer**, and **Flights** pages.
+>
+> Atlas is now a **single-screen geospatial intelligence platform**.
+>
+> This document is the new **single source of truth** for the project.
+
+---
+
+# Product Vision
+
+Atlas is a desktop-only geospatial intelligence platform inspired by modern enterprise GIS software.
+
+The goal is **not** to recreate Palantir.
+
+The goal is to create an original enterprise-grade geospatial platform that feels professionally designed, extremely polished, and visually restrained.
+
+The application should look like software used by:
+
+- Intelligence analysts
+- Researchers
+- Aviation professionals
+- Disaster response organizations
+- Humanitarian organizations
+- Journalists
+- Space enthusiasts
+
+The application **must never** look like:
+
+- AI-generated UI
+- Vibe-coded projects
+- Generic Tailwind dashboard
+- Bootstrap admin template
+- Student portfolio
+- Hackathon project
+- Dribbble concept
+
+Every spacing value, component, interaction, animation and typography decision must feel intentional.
+
+---
+
+# Core Principles
+
+- Desktop only
+- Dark mode only
+- Information first
+- Minimal UI
+- Premium typography
+- Smooth interactions
+- High performance
+- Real-world public datasets
+- No mock data
+- No fake information
+
+---
+
+# Application Layout
+
+Atlas consists of **one single screen**.
+
+There are **no pages**.
+
+There are **no workspace tabs**.
+
+Everything happens inside one persistent workspace.
+
+```
+ ---------------------------------------------------------
+
+                    Floating Header
+
+ ---------------------------------------------------------
+
+ Left Sidebar      3D Globe         Right Sidebar
+
+ ---------------------------------------------------------
+```
+
+---
+
+# Floating Header
+
+Centered horizontally.
+
+Floating.
+
+Never touches screen edges.
+
+Contains:
+
+- Atlas logo
+- Global search bar
+- UTC clock
+- Refresh indicator
+- Settings
+
+No navigation tabs.
+
+No page switching.
+
+---
+
+# Globe
+
+The globe is always visible.
+
+Use **CesiumJS**.
+
+Enable:
+
+- Cesium World Terrain
+- High-resolution imagery
+- Atmosphere
+- Sun lighting
+- Day/Night cycle
+- Camera inertia
+- Smooth zoom
+- Smooth rotation
+- Smooth pan
+
+Disable default Cesium widgets.
+
+The globe should feel similar to Google Earth.
+
+---
+
+# Right Sidebar
+
+Purpose:
+
+Layer Manager.
+
+Always visible.
+
+Contains every available dataset.
+
+Each layer consists of:
+
+- Checkbox
+- Colored icon
+- Layer name
+- Short description
+
+Users may enable multiple layers simultaneously.
+
+---
+
+# Available Layers
+
+## Satellites
+
+Color
+
+White
+
+Icon
+
+Satellite
+
+Data
+
+Live public satellites.
+
+---
+
+## Aircraft
+
+Color
+
+Blue
+
+Icon
+
+Aircraft
+
+Data
+
+Live aircraft.
+
+---
+
+## Military Installations
+
+Color
+
+Red
+
+Icon
+
+Military base
+
+Includes
+
+- Air bases
+- Naval bases
+- Army bases
+- Country borders
+
+---
+
+## Airports
+
+Color
+
+Cyan
+
+Icon
+
+Airport
+
+---
+
+## Earthquakes
+
+Color
+
+Orange
+
+Icon
+
+Earthquake
+
+---
+
+## Conflict Zones
+
+Color
+
+Purple
+
+Icon
+
+Conflict
+
+---
+
+## Civil War Zones
+
+Color
+
+Dark Red
+
+Icon
+
+Warning
+
+---
+
+## Nuclear Facilities
+
+Color
+
+Yellow
+
+Icon
+
+Nuclear
+
+---
+
+# Layer Behavior
+
+Checking a layer immediately loads it.
+
+Unchecking removes it.
+
+Layers can coexist.
+
+Example:
+
+✔ Satellites
+
+✔ Airports
+
+✔ Earthquakes
+
+Everything appears simultaneously.
+
+---
+
+# Marker Style
+
+Every dataset has its own minimal marker.
+
+No emojis.
+
+No oversized icons.
+
+Tiny.
+
+Professional.
+
+Markers should remain readable even when thousands are rendered.
+
+---
+
+# Hover Behavior
+
+Hovering any marker displays a compact tooltip.
+
+Examples
+
+Satellite
+
+- Name
+- Country
+
+Aircraft
+
+- Callsign
+- Origin
+
+Airport
+
+- Name
+- ICAO
+
+Earthquake
+
+- Magnitude
+- Location
+
+Military Base
+
+- Name
+- Country
+
+Conflict
+
+- Region
+
+Tooltip disappears immediately when cursor leaves.
+
+---
+
+# Click Behavior
+
+Clicking any object
+
+Smooth camera FlyTo.
+
+Highlight object.
+
+Update left sidebar.
+
+Only one object may be selected at a time.
+
+Selecting another object replaces the previous selection.
+
+---
+
+# Left Sidebar
+
+Always visible.
+
+Never collapses by default.
+
+Width approximately 360px.
+
+Purpose
+
+Dynamic information panel.
+
+---
+
+# Default Sidebar
+
+When nothing is selected
+
+Display
+
+## World News
+
+Continuously updating news feed.
+
+Categories
+
+- World
+- Aviation
+- Space
+- Earthquakes
+- Conflicts
+- Science
+
+Each article displays
+
+- Headline
+- Source
+- Time
+- Thumbnail (if available)
+
+Scrollable.
+
+Auto refresh.
+
+---
+
+## Live Statistics
+
+Display
+
+- Satellites loaded
+- Aircraft visible
+- Airports loaded
+- Active earthquakes
+- Conflict regions
+- Nuclear facilities
+- Last update
+
+---
+
+# Selected Sidebar
+
+When an object is selected
+
+Replace news feed with detailed information.
+
+---
+
+## Satellite
+
+Display
+
+- Name
+- NORAD ID
+- COSPAR ID
+- Country
+- Operator
+- Launch Date
+- Orbit Type
+- Altitude
+- Velocity
+- Inclination
+- Orbital Period
+- Latitude
+- Longitude
+- Next Pass
+- Last Updated
+
+Show
+
+Orbit line.
+
+---
+
+## Aircraft
+
+Display
+
+- Callsign
+- Airline
+- Aircraft Type
+- Registration
+- ICAO24
+- Origin
+- Destination
+- Altitude
+- Speed
+- Heading
+- Vertical Speed
+- Country
+- Last Update
+
+Draw flight route when available.
+
+Never fabricate routes.
+
+---
+
+## Airport
+
+Display
+
+- Name
+- ICAO
+- IATA
+- Country
+- Elevation
+- Airport Type
+
+---
+
+## Military Installation
+
+Display
+
+- Name
+- Country
+- Installation Type
+- Coordinates
+- Public Data Source
+
+---
+
+## Earthquake
+
+Display
+
+- Magnitude
+- Depth
+- Time
+- Coordinates
+- Nearby Region
+- USGS Link
+
+---
+
+## Conflict Zone
+
+Display
+
+- Region
+- Country
+- Status
+- Latest Update
+- Source
+
+---
+
+## Nuclear Facility
+
+Display
+
+- Facility Name
+- Country
+- Facility Type
+- Operator (if publicly available)
+- Coordinates
+
+---
+
+# Search
+
+Searches everything.
+
+Supports
+
+- Satellites
+- Aircraft
+- Airports
+- Military Bases
+- Countries
+- Cities
+- Nuclear Facilities
+- Earthquakes
+- Conflict Regions
+
+CTRL + K
+
+opens search.
+
+Selecting a result
+
+Smooth FlyTo.
+
+Automatically selects the object.
+
+---
+
+# Globe Layers
+
+Support
+
+- Satellite imagery
+- Political map
+- Terrain
+- Country borders
+- Latitude/Longitude grid
+- Clouds
+- Atmosphere
+- Day/Night shading
+
+---
+
+# Animations
+
+Only
+
+- Fade
+- Opacity
+- Camera Fly
+- Smooth transitions
+
+No bounce.
+
+No flashy effects.
+
+No scaling animations.
+
+---
+
+# Performance
+
+Target
+
+60 FPS.
+
+Thousands of markers.
+
+Efficient rendering.
+
+Lazy loading.
+
+Optimized React rendering.
+
+---
+
+# Technology Stack
+
+## Frontend
+
+- React
+- TypeScript
+- Vite
+- TailwindCSS
+- CesiumJS
+- Framer Motion
+
+## Backend
+
+- FastAPI
+- Skyfield
+- sgp4
+
+## Storage
+
+- JSON
+- GeoJSON
+- CSV
+- TLE
+
+No database.
+
+---
+
+# Public Data Sources
+
+## Satellites
+
+- CelesTrak
+- Skyfield
+- sgp4
+
+## Aircraft
+
+- OpenSky Network
+
+## Airports
+
+- OurAirports
+- OpenStreetMap
+
+## Country Borders
+
+- Natural Earth
+
+## Earthquakes
+
+- USGS Earthquake API
+
+## Military Installations
+
+- OpenStreetMap
+- Public government/open datasets where available
+
+## Nuclear Facilities
+
+- IAEA public datasets
+
+## Conflict Zones
+
+- ACLED (subject to licensing)
+- Humanitarian Data Exchange (HDX)
+- Other publicly available humanitarian datasets
+
+## News
+
+- GDELT
+- NewsAPI (if configured)
+- Reuters RSS
+- BBC RSS
+- NASA RSS
+- ESA RSS
+- USGS feeds
+
+---
+
+# Quality Standard
+
+The application should feel handcrafted.
+
+It should not resemble an AI-generated interface in any way.
+
+Every interaction should communicate precision.
+
+Every animation should feel subtle.
+
+Every component should look custom designed.
+
+A recruiter should believe this could be an internal enterprise geospatial intelligence platform built by a professional frontend engineering team.

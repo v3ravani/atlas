@@ -1,0 +1,702 @@
+[
+    {
+        "id": 1,
+        "name": "BrahMos (Base Variant)",
+        "country": "India / Russia",
+        "type": "Supersonic Cruise Missile",
+        "range_km": 290
+    },
+    {
+        "id": 2,
+        "name": "BrahMos-ER",
+        "country": "India / Russia",
+        "type": "Extended Range Supersonic Cruise Missile",
+        "range_km": 450
+    },
+    {
+        "id": 3,
+        "name": "BrahMos-II",
+        "country": "India / Russia",
+        "type": "Hypersonic Cruise Missile",
+        "range_km": 600
+    },
+    {
+        "id": 4,
+        "name": "Agni-I",
+        "country": "India",
+        "type": "Short-Range Ballistic Missile (SRBM)",
+        "range_km": 700
+    },
+    {
+        "id": 5,
+        "name": "Agni-II",
+        "country": "India",
+        "type": "Medium-Range Ballistic Missile (MRBM)",
+        "range_km": 2000
+    },
+    {
+        "id": 6,
+        "name": "Agni-III",
+        "country": "India",
+        "type": "Intermediate-Range Ballistic Missile (IRBM)",
+        "range_km": 3500
+    },
+    {
+        "id": 7,
+        "name": "Agni-IV",
+        "country": "India",
+        "type": "Intermediate-Range Ballistic Missile (IRBM)",
+        "range_km": 4000
+    },
+    {
+        "id": 8,
+        "name": "Agni-V",
+        "country": "India",
+        "type": "Intercontinental Ballistic Missile (ICBM)",
+        "range_km": 8000
+    },
+    {
+        "id": 9,
+        "name": "Agni-P (Prime)",
+        "country": "India",
+        "type": "Medium-Range Ballistic Missile (MRBM)",
+        "range_km": 2000
+    },
+    {
+        "id": 10,
+        "name": "Nirbhay",
+        "country": "India",
+        "type": "Subsonic Land-Attack Cruise Missile",
+        "range_km": 1500
+    },
+    {
+        "id": 11,
+        "name": "Prithvi-II",
+        "country": "India",
+        "type": "Short-Range Ballistic Missile (SRBM)",
+        "range_km": 350
+    },
+    {
+        "id": 12,
+        "name": "K-4",
+        "country": "India",
+        "type": "Submarine-Launched Ballistic Missile (SLBM)",
+        "range_km": 3500
+    },
+    {
+        "id": 13,
+        "name": "K-15 Sagarika",
+        "country": "India",
+        "type": "Submarine-Launched Ballistic Missile (SLBM)",
+        "range_km": 750
+    },
+    {
+        "id": 14,
+        "name": "Astra Mk1",
+        "country": "India",
+        "type": "Beyond-Visual-Range Air-to-Air Missile",
+        "range_km": 110
+    },
+    {
+        "id": 15,
+        "name": "Akash Mk1S",
+        "country": "India",
+        "type": "Surface-to-Air Missile (SAM)",
+        "range_km": 30
+    },
+    {
+        "id": 16,
+        "name": "Pralay",
+        "country": "India",
+        "type": "Quasi-Ballistic Short-Range Missile",
+        "range_km": 500
+    },
+    {
+        "id": 17,
+        "name": "Shaheen-I",
+        "country": "Pakistan",
+        "type": "Short-Range Ballistic Missile (SRBM)",
+        "range_km": 750
+    },
+    {
+        "id": 18,
+        "name": "Shaheen-II",
+        "country": "Pakistan",
+        "type": "Medium-Range Ballistic Missile (MRBM)",
+        "range_km": 2000
+    },
+    {
+        "id": 19,
+        "name": "Shaheen-III",
+        "country": "Pakistan",
+        "type": "Medium-Range Ballistic Missile (MRBM)",
+        "range_km": 2750
+    },
+    {
+        "id": 20,
+        "name": "Ghauri-I (Hatf-V)",
+        "country": "Pakistan",
+        "type": "Medium-Range Ballistic Missile (MRBM)",
+        "range_km": 1500
+    },
+    {
+        "id": 21,
+        "name": "Ghaznavi (Hatf-III)",
+        "country": "Pakistan",
+        "type": "Short-Range Ballistic Missile (SRBM)",
+        "range_km": 290
+    },
+    {
+        "id": 22,
+        "name": "Ababeel",
+        "country": "Pakistan",
+        "type": "Medium-Range Ballistic Missile (MIRV capability)",
+        "range_km": 2200
+    },
+    {
+        "id": 23,
+        "name": "Babur-1A",
+        "country": "Pakistan",
+        "type": "Subsonic Land-Attack Cruise Missile",
+        "range_km": 450
+    },
+    {
+        "id": 24,
+        "name": "Babur-2",
+        "country": "Pakistan",
+        "type": "Ground/Ship-Launched Cruise Missile",
+        "range_km": 750
+    },
+    {
+        "id": 25,
+        "name": "Ra'ad (Hatf-VIII)",
+        "country": "Pakistan",
+        "type": "Air-Launched Cruise Missile (ALCM)",
+        "range_km": 350
+    },
+    {
+        "id": 26,
+        "name": "Ra'ad-II",
+        "country": "Pakistan",
+        "type": "Air-Launched Cruise Missile (ALCM)",
+        "range_km": 600
+    },
+    {
+        "id": 27,
+        "name": "Fatah-I",
+        "country": "Pakistan",
+        "type": "Guided Multiple Launch Rocket System",
+        "range_km": 140
+    },
+    {
+        "id": 28,
+        "name": "Fatah-II",
+        "country": "Pakistan",
+        "type": "Guided Quasi-Ballistic Missile",
+        "range_km": 400
+    },
+    {
+        "id": 29,
+        "name": "Nasr (Hatf-IX)",
+        "country": "Pakistan",
+        "type": "Tactical Battlefield Ballistic Missile",
+        "range_km": 90
+    },
+    {
+        "id": 30,
+        "name": "Zarb",
+        "country": "Pakistan",
+        "type": "Land-Based Anti-Ship Cruise Missile",
+        "range_km": 300
+    },
+    {
+        "id": 31,
+        "name": "LGM-30G Minuteman III",
+        "country": "United States",
+        "type": "Intercontinental Ballistic Missile (ICBM)",
+        "range_km": 13000
+    },
+    {
+        "id": 32,
+        "name": "UGM-133 Trident II (D5)",
+        "country": "United States / United Kingdom",
+        "type": "Submarine-Launched Ballistic Missile (SLBM)",
+        "range_km": 12000
+    },
+    {
+        "id": 33,
+        "name": "BGM-109 Tomahawk",
+        "country": "United States",
+        "type": "Land-Attack Cruise Missile",
+        "range_km": 1600
+    },
+    {
+        "id": 34,
+        "name": "AGM-158 JASSM-ER",
+        "country": "United States",
+        "type": "Air-Launched Standoff Cruise Missile",
+        "range_km": 925
+    },
+    {
+        "id": 35,
+        "name": "AGM-86C ALCM",
+        "country": "United States",
+        "type": "Air-Launched Cruise Missile",
+        "range_km": 2400
+    },
+    {
+        "id": 36,
+        "name": "MGM-140 ATACMS",
+        "country": "United States",
+        "type": "Tactical Ballistic Missile",
+        "range_km": 300
+    },
+    {
+        "id": 37,
+        "name": "MIM-104 Patriot (PAC-3)",
+        "country": "United States",
+        "type": "Surface-to-Air Missile / Interceptor",
+        "range_km": 160
+    },
+    {
+        "id": 38,
+        "name": "AIM-120D AMRAAM",
+        "country": "United States",
+        "type": "Beyond-Visual-Range Air-to-Air Missile",
+        "range_km": 160
+    },
+    {
+        "id": 39,
+        "name": "AIM-9X Sidewinder",
+        "country": "United States",
+        "type": "Short-Range Air-to-Air Missile",
+        "range_km": 35
+    },
+    {
+        "id": 40,
+        "name": "FGM-148 Javelin",
+        "country": "United States",
+        "type": "Anti-Tank Guided Missile",
+        "range_km": 4.5
+    },
+    {
+        "id": 41,
+        "name": "RGM-84 Harpoon",
+        "country": "United States",
+        "type": "Anti-Ship Cruise Missile",
+        "range_km": 140
+    },
+    {
+        "id": 42,
+        "name": "AGM-114 Hellfire",
+        "country": "United States",
+        "type": "Air-to-Surface Missile",
+        "range_km": 11
+    },
+    {
+        "id": 43,
+        "name": "RIM-161 Standard Missile 3 (SM-3)",
+        "country": "United States",
+        "type": "Aegis Ballistic Missile Defense Interceptor",
+        "range_km": 2500
+    },
+    {
+        "id": 44,
+        "name": "RIM-174 Standard Missile 6 (SM-6)",
+        "country": "United States",
+        "type": "Multi-Mission SAM/Anti-Ship",
+        "range_km": 370
+    },
+    {
+        "id": 45,
+        "name": "LGM-35 Sentinel",
+        "country": "United States",
+        "type": "Next-Gen Strategic ICBM",
+        "range_km": 13000
+    },
+    {
+        "id": 46,
+        "name": "DF-41 (CSS-X-20)",
+        "country": "China",
+        "type": "Intercontinental Ballistic Missile (ICBM)",
+        "range_km": 15000
+    },
+    {
+        "id": 47,
+        "name": "DF-31AG",
+        "country": "China",
+        "type": "Road-Mobile Intercontinental Ballistic Missile",
+        "range_km": 11000
+    },
+    {
+        "id": 48,
+        "name": "DF-5B",
+        "country": "China",
+        "type": "Silo-Based Intercontinental Ballistic Missile",
+        "range_km": 13000
+    },
+    {
+        "id": 49,
+        "name": "DF-26",
+        "country": "China",
+        "type": "Intermediate-Range Ballistic Missile (IRBM)",
+        "range_km": 4000
+    },
+    {
+        "id": 50,
+        "name": "DF-21D",
+        "country": "China",
+        "type": "Anti-Ship Ballistic Missile (ASBM)",
+        "range_km": 1500
+    },
+    {
+        "id": 51,
+        "name": "DF-17",
+        "country": "China",
+        "type": "Medium-Range Ballistic Missile with HGV",
+        "range_km": 2500
+    },
+    {
+        "id": 52,
+        "name": "DF-15B",
+        "country": "China",
+        "type": "Short-Range Ballistic Missile (SRBM)",
+        "range_km": 800
+    },
+    {
+        "id": 53,
+        "name": "JL-2",
+        "country": "China",
+        "type": "Submarine-Launched Ballistic Missile (SLBM)",
+        "range_km": 8000
+    },
+    {
+        "id": 54,
+        "name": "JL-3",
+        "country": "China",
+        "type": "Submarine-Launched Ballistic Missile (SLBM)",
+        "range_km": 9000
+    },
+    {
+        "id": 55,
+        "name": "YJ-18",
+        "country": "China",
+        "type": "Anti-Ship / Land-Attack Cruise Missile",
+        "range_km": 540
+    },
+    {
+        "id": 56,
+        "name": "YJ-12",
+        "country": "China",
+        "type": "Supersonic Anti-Ship Cruise Missile",
+        "range_km": 400
+    },
+    {
+        "id": 57,
+        "name": "CJ-10 (DF-10)",
+        "country": "China",
+        "type": "Land-Attack Cruise Missile",
+        "range_km": 1500
+    },
+    {
+        "id": 58,
+        "name": "PL-15",
+        "country": "China",
+        "type": "Long-Range Radar-Guided Air-to-Air Missile",
+        "range_km": 200
+    },
+    {
+        "id": 59,
+        "name": "PL-10",
+        "country": "China",
+        "type": "Short-Range Infrared Air-to-Air Missile",
+        "range_km": 20
+    },
+    {
+        "id": 60,
+        "name": "HQ-9B",
+        "country": "China",
+        "type": "Long-Range Surface-to-Air Missile System",
+        "range_km": 250
+    },
+    {
+        "id": 61,
+        "name": "Shahab-3",
+        "country": "Iran",
+        "type": "Medium-Range Ballistic Missile (MRBM)",
+        "range_km": 1300
+    },
+    {
+        "id": 62,
+        "name": "Ghadr-110",
+        "country": "Iran",
+        "type": "Medium-Range Ballistic Missile (MRBM)",
+        "range_km": 2000
+    },
+    {
+        "id": 63,
+        "name": "Emad",
+        "country": "Iran",
+        "type": "Liquid-Fueled Medium-Range Ballistic Missile",
+        "range_km": 1700
+    },
+    {
+        "id": 64,
+        "name": "Sejjil-2",
+        "country": "Iran",
+        "type": "Solid-Fueled Medium-Range Ballistic Missile",
+        "range_km": 2000
+    },
+    {
+        "id": 65,
+        "name": "Khorramshahr-4 (Kheibar)",
+        "country": "Iran",
+        "type": "Liquid-Fueled Medium-Range Ballistic Missile",
+        "range_km": 2000
+    },
+    {
+        "id": 66,
+        "name": "Fateh-110",
+        "country": "Iran",
+        "type": "Solid-Fueled Short-Range Ballistic Missile",
+        "range_km": 300
+    },
+    {
+        "id": 67,
+        "name": "Zolfaghar",
+        "country": "Iran",
+        "type": "Road-Mobile Short-Range Ballistic Missile",
+        "range_km": 700
+    },
+    {
+        "id": 68,
+        "name": "Fattah-1",
+        "country": "Iran",
+        "type": "Medium-Range Ballistic Missile with Hypersonic Glide Vehicle",
+        "range_km": 1400
+    },
+    {
+        "id": 69,
+        "name": "Qiam-1",
+        "country": "Iran",
+        "type": "Liquid-Fueled Short-Range Ballistic Missile",
+        "range_km": 800
+    },
+    {
+        "id": 70,
+        "name": "Soumar",
+        "country": "Iran",
+        "type": "Land-Attack Cruise Missile",
+        "range_km": 2000
+    },
+    {
+        "id": 71,
+        "name": "Abu Mahdi",
+        "country": "Iran",
+        "type": "Long-Range Anti-Ship Cruise Missile",
+        "range_km": 1000
+    },
+    {
+        "id": 72,
+        "name": "Jericho II",
+        "country": "Israel",
+        "type": "Medium-Range Ballistic Missile (MRBM)",
+        "range_km": 3500
+    },
+    {
+        "id": 73,
+        "name": "Jericho III",
+        "country": "Israel",
+        "type": "Intercontinental Ballistic Missile (ICBM)",
+        "range_km": 6500
+    },
+    {
+        "id": 74,
+        "name": "LORA",
+        "country": "Israel",
+        "type": "Quasi-Ballistic Short-Range Missile",
+        "range_km": 400
+    },
+    {
+        "id": 75,
+        "name": "Popeye Turbo ALCM",
+        "country": "Israel",
+        "type": "Submarine-Launched Cruise Missile (SLCM)",
+        "range_km": 1500
+    },
+    {
+        "id": 76,
+        "name": "Python 5",
+        "country": "Israel",
+        "type": "Short-Range Air-to-Air Missile",
+        "range_km": 20
+    },
+    {
+        "id": 77,
+        "name": "Derby",
+        "country": "Israel",
+        "type": "Beyond-Visual-Range Air-to-Air Missile",
+        "range_km": 50
+    },
+    {
+        "id": 78,
+        "name": "Gabriel V",
+        "country": "Israel",
+        "type": "Advanced Anti-Ship Missile",
+        "range_km": 400
+    },
+    {
+        "id": 79,
+        "name": "Arrow 3",
+        "country": "Israel",
+        "type": "Exoatmospheric Anti-Ballistic Missile Interceptor",
+        "range_km": 2400
+    },
+    {
+        "id": 80,
+        "name": "Barak 8 ER",
+        "country": "Israel / India",
+        "type": "Long-Range Surface-to-Air Missile System",
+        "range_km": 150
+    },
+    {
+        "id": 81,
+        "name": "M51.2",
+        "country": "France",
+        "type": "Submarine-Launched Ballistic Missile (SLBM)",
+        "range_km": 10000
+    },
+    {
+        "id": 82,
+        "name": "ASMP-A",
+        "country": "France",
+        "type": "Air-Launched Air-Sol Moyenne Portée Supersonic Nuclear Missile",
+        "range_km": 500
+    },
+    {
+        "id": 83,
+        "name": "Exocet MM40 Block 3",
+        "country": "France",
+        "type": "Anti-Ship Cruise Missile",
+        "range_km": 200
+    },
+    {
+        "id": 84,
+        "name": "Exocet AM39",
+        "country": "France",
+        "type": "Air-Launched Anti-Ship Cruise Missile",
+        "range_km": 70
+    },
+    {
+        "id": 85,
+        "name": "MICA (IR/RF)",
+        "country": "France",
+        "type": "Multi-mission Air-to-Air Missile System",
+        "range_km": 80
+    },
+    {
+        "id": 86,
+        "name": "Aster 30 Block 1NT",
+        "country": "France / Italy",
+        "type": "Surface-to-Air / Anti-Ballistic Interceptor",
+        "range_km": 150
+    },
+    {
+        "id": 87,
+        "name": "MdCN (Naval Cruise Missile)",
+        "country": "France",
+        "type": "Submarine/Ship-Launched Land-Attack Cruise Missile",
+        "range_km": 1000
+    },
+    {
+        "id": 88,
+        "name": "Storm Shadow / SCALP EG",
+        "country": "United Kingdom / France",
+        "type": "Air-Launched Stand-off Cruise Missile",
+        "range_km": 550
+    },
+    {
+        "id": 89,
+        "name": "Meteor",
+        "country": "European Union (MBDA)",
+        "type": "Ramjet Beyond-Visual-Range Air-to-Air Missile",
+        "range_km": 200
+    },
+    {
+        "id": 90,
+        "name": "Brimstone 3",
+        "country": "United Kingdom",
+        "type": "Air-to-Surface Precision Guided Missile",
+        "range_km": 25
+    },
+    {
+        "id": 91,
+        "name": "RS-28 Sarmat (Satan II)",
+        "country": "Russia",
+        "type": "Intercontinental Ballistic Missile (ICBM)",
+        "range_km": 18000
+    },
+    {
+        "id": 92,
+        "name": "RS-24 Yars",
+        "country": "Russia",
+        "type": "Intercontinental Ballistic Missile (ICBM)",
+        "range_km": 10500
+    },
+    {
+        "id": 93,
+        "name": "3M-14 Kalibr",
+        "country": "Russia",
+        "type": "Land-Attack Cruise Missile",
+        "range_km": 2500
+    },
+    {
+        "id": 94,
+        "name": "3M22 Zircon",
+        "country": "Russia",
+        "type": "Hypersonic Anti-Ship Cruise Missile",
+        "range_km": 1000
+    },
+    {
+        "id": 95,
+        "name": "Kh-47M2 Kinzhal",
+        "country": "Russia",
+        "type": "Air-Launched Hypersonic Aero-ballistic Missile",
+        "range_km": 2000
+    },
+    {
+        "id": 96,
+        "name": "S-400 Triumf (48N6E3)",
+        "country": "Russia",
+        "type": "Long-Range Surface-to-Air Missile",
+        "range_km": 400
+    },
+    {
+        "id": 97,
+        "name": "Iskander-M",
+        "country": "Russia",
+        "type": "Theater Tactical Ballistic Missile",
+        "range_km": 500
+    },
+    {
+        "id": 98,
+        "name": "Hwasong-17",
+        "country": "North Korea",
+        "type": "Road-Mobile Intercontinental Ballistic Missile",
+        "range_km": 15000
+    },
+    {
+        "id": 99,
+        "name": "Hwasong-18",
+        "country": "North Korea",
+        "type": "Solid-Fueled Intercontinental Ballistic Missile",
+        "range_km": 15000
+    },
+    {
+        "id": 100,
+        "name": "Type 12 SSM",
+        "country": "Japan",
+        "type": "Truck-Launched Anti-Ship Cruise Missile",
+        "range_km": 200
+    }
+]
