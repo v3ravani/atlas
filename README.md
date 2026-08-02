@@ -410,6 +410,8 @@ The application is now running. Open your browser and navigate to **[http://loca
 - **Toggle Layers**: Toggle layers in the left sidebar menu (Aviation, Satellites, Maritime, Military).
 - **Search Modal**: Press `Ctrl + K` to trigger the query dialogue.
 - **Missile Simulator**: Click the rocket launcher icon in the right sidebar toolbar. Select a system, move the target crosshair, and click to view reach limits. Click "Reset Simulation" in the HUD to clear.
+- **3D Drawing Mode**: Click the pencil icon on the right vertical toolbar to open vector drawing controls. Select Pencil, Line, Polyline, Rectangle, Polygon, or Circle. Drawing a Circle automatically initiates **Target Area Analysis**.
+- **Tactical Symbols**: Click the map pin icon on the right vertical toolbar to open 20+ tactical map symbols. Drag any symbol directly onto the globe, or click a symbol for crosshair placement mode. Hold down left click on any placed symbol on the globe to drag and move it across terrain.
 - **Bloomberg Terminal**: Click the trend icon in the right sidebar toolbar to monitor global equity indices and spot metals.
 
 ---
