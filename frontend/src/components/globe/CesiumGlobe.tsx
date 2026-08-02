@@ -16,6 +16,10 @@ import type {
 import type { LayerState } from "../sidebar/LayerManager";
 import { GLOBAL_TRADE_ROUTES, NAVAL_PATROL_ROUTES } from "../../services/tradeRoutes";
 import type { OilRefinery, TradeRoute } from "../../services/tradeRoutes";
+import { CountryCentroids } from "../../services/geopoliticsService";
+import type { DrawingType, DrawingObject } from "../../services/drawingsService";
+import type { TacticalMarker, TacticalSymbolType } from "../../services/tacticalMarkersService";
+import { tacticalMarkersService } from "../../services/tacticalMarkersService";
 
 interface CesiumGlobeProps {
   // Layer states
@@ -56,6 +60,30 @@ interface CesiumGlobeProps {
   isMissilePlacementMode: boolean;
   missileLaunchCoord: { lat: number; lon: number } | null;
   onPlaceMissile?: (lat: number, lon: number) => void;
+
+  // Drawing & Tactical Marker Props
+  activeTool?: DrawingType | "marker" | "select" | null;
+  selectedColor?: string;
+  strokeWidth?: number;
+  drawings?: DrawingObject[];
+  onAddDrawing?: (drawing: DrawingObject) => void;
+  onUpdateDrawing?: (drawing: DrawingObject) => void;
+  onDeleteDrawing?: (id: string) => void;
+  selectedDrawingId?: string | null;
+  onSelectDrawing?: (id: string | null) => void;
+
+  tacticalMarkers?: TacticalMarker[];
+  onAddMarker?: (marker: TacticalMarker) => void;
+  onUpdateMarker?: (marker: TacticalMarker) => void;
+  onDeleteMarker?: (id: string) => void;
+  selectedMarkerSymbol?: TacticalSymbolType;
+  selectedMarkerLabel?: string;
+  selectedMarkerColor?: string;
+  isPlacingMarker?: boolean;
+  onFinishPlacingMarker?: () => void;
+
+  onCircleCompleted?: (center: { lat: number; lon: number }, radiusMeters: number) => void;
+  onCircleRadiusChange?: (radiusMeters: number | null) => void;
 }
 
 export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
@@ -77,7 +105,7 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
   onSelectEntity,
   aircraftRoute,
   mapStyle,
-  showBorders,
+  showBorders: _showBorders,
   showGrid,
   showTerrain,
   showAtmosphere,
@@ -91,6 +119,30 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
   isMissilePlacementMode,
   missileLaunchCoord,
   onPlaceMissile,
+
+  // Drawing & Tactical Marker props
+  activeTool,
+  selectedColor = "#ef4444",
+  strokeWidth = 3,
+  drawings = [],
+  onAddDrawing,
+  onUpdateDrawing: _onUpdateDrawing,
+  onDeleteDrawing: _onDeleteDrawing,
+  selectedDrawingId: _selectedDrawingId,
+  onSelectDrawing: _onSelectDrawing,
+
+  tacticalMarkers = [],
+  onAddMarker,
+  onUpdateMarker: _onUpdateMarker,
+  onDeleteMarker: _onDeleteMarker,
+  selectedMarkerSymbol = "pin",
+  selectedMarkerLabel = "",
+  selectedMarkerColor = "#ef4444",
+  isPlacingMarker = false,
+  onFinishPlacingMarker,
+
+  onCircleCompleted,
+  onCircleRadiusChange,
 }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const viewerRef = React.useRef<Cesium.Viewer | null>(null);
@@ -100,6 +152,8 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
   const gridLayerRef = React.useRef<Cesium.ImageryLayer | null>(null);
   const bordersDataSourceRef = React.useRef<Cesium.GeoJsonDataSource | null>(null);
   const cloudsLayerRef = React.useRef<Cesium.ImageryLayer | null>(null);
+  const drawingsDataSourceRef = React.useRef<Cesium.CustomDataSource | null>(null);
+  const tacticalMarkersDataSourceRef = React.useRef<Cesium.CustomDataSource | null>(null);
 
   // Data refs so the one-time init hover handler always reads current data
   const satellitesRef = React.useRef(satellites);
@@ -115,6 +169,47 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
   const tradeRoutesRef = React.useRef(tradeRoutes);
   const onSelectEntityRef = React.useRef(onSelectEntity);
   const layerStateRef = React.useRef(layerState);
+
+  // Drawing & Marker refs
+  const activeToolRef = React.useRef(activeTool);
+  const selectedColorRef = React.useRef(selectedColor);
+  const strokeWidthRef = React.useRef(strokeWidth);
+  const isPlacingMarkerRef = React.useRef(isPlacingMarker);
+  const selectedMarkerSymbolRef = React.useRef(selectedMarkerSymbol);
+  const selectedMarkerLabelRef = React.useRef(selectedMarkerLabel);
+  const selectedMarkerColorRef = React.useRef(selectedMarkerColor);
+  const onAddDrawingRef = React.useRef(onAddDrawing);
+  const onAddMarkerRef = React.useRef(onAddMarker);
+  const onFinishPlacingMarkerRef = React.useRef(onFinishPlacingMarker);
+  const onCircleCompletedRef = React.useRef(onCircleCompleted);
+  const onCircleRadiusChangeRef = React.useRef(onCircleRadiusChange);
+
+  React.useEffect(() => { activeToolRef.current = activeTool; }, [activeTool]);
+  React.useEffect(() => { selectedColorRef.current = selectedColor; }, [selectedColor]);
+  React.useEffect(() => { strokeWidthRef.current = strokeWidth; }, [strokeWidth]);
+  React.useEffect(() => { isPlacingMarkerRef.current = isPlacingMarker; }, [isPlacingMarker]);
+  React.useEffect(() => { selectedMarkerSymbolRef.current = selectedMarkerSymbol; }, [selectedMarkerSymbol]);
+  React.useEffect(() => { selectedMarkerLabelRef.current = selectedMarkerLabel; }, [selectedMarkerLabel]);
+  React.useEffect(() => { selectedMarkerColorRef.current = selectedMarkerColor; }, [selectedMarkerColor]);
+  React.useEffect(() => { onAddDrawingRef.current = onAddDrawing; }, [onAddDrawing]);
+  React.useEffect(() => { onAddMarkerRef.current = onAddMarker; }, [onAddMarker]);
+  React.useEffect(() => { onFinishPlacingMarkerRef.current = onFinishPlacingMarker; }, [onFinishPlacingMarker]);
+  React.useEffect(() => { onCircleCompletedRef.current = onCircleCompleted; }, [onCircleCompleted]);
+  React.useEffect(() => { onCircleRadiusChangeRef.current = onCircleRadiusChange; }, [onCircleRadiusChange]);
+
+  // Lock camera rotation while drawing mode is active
+  React.useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || viewer.isDestroyed() || !viewer.scene || !viewer.scene.screenSpaceCameraController) return;
+    const controller = viewer.scene.screenSpaceCameraController;
+    if (activeTool && activeTool !== "select") {
+      controller.enableRotate = false;
+      controller.enableTranslate = false;
+    } else {
+      controller.enableRotate = true;
+      controller.enableTranslate = true;
+    }
+  }, [activeTool]);
 
   // Keep refs in sync with latest props
   React.useEffect(() => { satellitesRef.current = satellites; }, [satellites]);
@@ -320,6 +415,13 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
       skyBox: false,
     });
 
+    const drawingsDs = new Cesium.CustomDataSource("drawingsDS");
+    const tacticalMarkersDs = new Cesium.CustomDataSource("tacticalMarkersDS");
+    viewer.dataSources.add(drawingsDs);
+    viewer.dataSources.add(tacticalMarkersDs);
+    drawingsDataSourceRef.current = drawingsDs;
+    tacticalMarkersDataSourceRef.current = tacticalMarkersDs;
+
     const scene = viewer.scene;
     const globe = scene.globe;
 
@@ -436,9 +538,256 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
       return closestCountry;
     };
 
-    // Picking handler
+    const pickGlobeCoordinate = (windowPosition: Cesium.Cartesian2) => {
+      const ray = viewer.camera.getPickRay(windowPosition);
+      let cartesian = ray ? scene.globe.pick(ray, scene) : undefined;
+      if (!cartesian) {
+        cartesian = viewer.camera.pickEllipsoid(windowPosition, scene.globe.ellipsoid) || undefined;
+      }
+      if (!cartesian) return null;
+      const carto = Cesium.Cartographic.fromCartesian(cartesian);
+      return {
+        lat: Cesium.Math.toDegrees(carto.latitude),
+        lon: Cesium.Math.toDegrees(carto.longitude),
+        cartesian,
+      };
+    };
+
+    let activeDrawingPoints: { lat: number; lon: number; cartesian: Cesium.Cartesian3 }[] = [];
+    let activeDrawingCenter: { lat: number; lon: number; cartesian: Cesium.Cartesian3 } | null = null;
+    let tempPreviewEntity: Cesium.Entity | null = null;
+    let isPencilMouseDown = false;
+    let currentRadiusMeters = 0;
+    let draggingMarkerEntity: Cesium.Entity | null = null;
+
     const handler = new Cesium.ScreenSpaceEventHandler(scene.canvas);
+
+    // 1. LEFT_DOWN: Pencil drawing start OR Marker Drag Start
     handler.setInputAction((click: any) => {
+      const pickedObject = scene.pick(click.position);
+      if (Cesium.defined(pickedObject) && pickedObject.id instanceof Cesium.Entity) {
+        const ent = pickedObject.id;
+        if (ent.id && ent.id.startsWith("marker-")) {
+          draggingMarkerEntity = ent;
+          scene.screenSpaceCameraController.enableRotate = false;
+          scene.screenSpaceCameraController.enableTranslate = false;
+          return;
+        }
+      }
+
+      if (activeToolRef.current === "pencil") {
+        isPencilMouseDown = true;
+        scene.screenSpaceCameraController.enableRotate = false;
+        scene.screenSpaceCameraController.enableTranslate = false;
+        const coord = pickGlobeCoordinate(click.position);
+        if (coord) {
+          activeDrawingPoints = [coord];
+        }
+      }
+    }, Cesium.ScreenSpaceEventType.LEFT_DOWN);
+
+    // 2. MOUSE_MOVE: Rubber-band preview OR Marker Dragging
+    handler.setInputAction((movement: any) => {
+      // Dragging existing tactical marker
+      if (draggingMarkerEntity) {
+        const coord = pickGlobeCoordinate(movement.endPosition);
+        if (coord) {
+          draggingMarkerEntity.position = coord.cartesian as any;
+        }
+        return;
+      }
+
+      // Drawing active tool rubber-banding
+      if (activeToolRef.current && activeToolRef.current !== "select") {
+        const coord = pickGlobeCoordinate(movement.endPosition);
+        if (coord) {
+          if (activeToolRef.current === "circle" && activeDrawingCenter) {
+            currentRadiusMeters = Cesium.Cartesian3.distance(activeDrawingCenter.cartesian, coord.cartesian);
+            onCircleRadiusChangeRef.current?.(currentRadiusMeters);
+
+            if (!tempPreviewEntity) {
+              const centerPos = Cesium.Cartesian3.fromDegrees(activeDrawingCenter.lon, activeDrawingCenter.lat);
+              tempPreviewEntity = viewer.entities.add({
+                position: centerPos,
+                ellipse: {
+                  semiMajorAxis: new Cesium.CallbackProperty(() => Math.max(currentRadiusMeters, 10), false) as any,
+                  semiMinorAxis: new Cesium.CallbackProperty(() => Math.max(currentRadiusMeters, 10), false) as any,
+                  material: Cesium.Color.fromCssColorString(selectedColorRef.current || "#ef4444").withAlpha(0.25),
+                  outline: true,
+                  outlineColor: Cesium.Color.fromCssColorString(selectedColorRef.current || "#ef4444"),
+                  outlineWidth: strokeWidthRef.current || 3,
+                  heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+                },
+              });
+            }
+          } else if (activeToolRef.current === "pencil" && isPencilMouseDown) {
+            activeDrawingPoints.push(coord);
+            if (!tempPreviewEntity) {
+              tempPreviewEntity = viewer.entities.add({
+                polyline: {
+                  positions: new Cesium.CallbackProperty(() => activeDrawingPoints.map(p => p.cartesian), false) as any,
+                  width: strokeWidthRef.current || 3,
+                  material: Cesium.Color.fromCssColorString(selectedColorRef.current || "#ef4444"),
+                  clampToGround: true,
+                },
+              });
+            }
+          }
+        }
+      }
+    }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
+
+    // 3. LEFT_UP: Finish Pencil drawing OR Finish Marker Drag
+    handler.setInputAction((click: any) => {
+      if (draggingMarkerEntity) {
+        const coord = pickGlobeCoordinate(click.position);
+        if (coord) {
+          // Update persistent marker location
+          const markerId = draggingMarkerEntity.id;
+          const currentMarkers = tacticalMarkersService.loadMarkers();
+          const updatedMarkers = currentMarkers.map((m: TacticalMarker) => {
+            if (m.id === markerId) {
+              return { ...m, lat: coord.lat, lon: coord.lon };
+            }
+            return m;
+          });
+          tacticalMarkersService.saveMarkers(updatedMarkers);
+        }
+        draggingMarkerEntity = null;
+        if (!activeToolRef.current) {
+          scene.screenSpaceCameraController.enableRotate = true;
+          scene.screenSpaceCameraController.enableTranslate = true;
+        }
+        return;
+      }
+
+      if (activeToolRef.current === "pencil" && isPencilMouseDown) {
+        isPencilMouseDown = false;
+        if (activeDrawingPoints.length >= 2) {
+          const newDrawing: DrawingObject = {
+            id: `draw-${Date.now()}`,
+            type: "pencil",
+            name: `Freehand ${new Date().toLocaleTimeString()}`,
+            color: selectedColorRef.current || "#ef4444",
+            strokeWidth: strokeWidthRef.current || 3,
+            fillOpacity: 0.25,
+            positions: activeDrawingPoints.map(p => ({ lat: p.lat, lon: p.lon })),
+            createdAt: Date.now(),
+          };
+          onAddDrawingRef.current?.(newDrawing);
+        }
+        activeDrawingPoints = [];
+        if (tempPreviewEntity) {
+          viewer.entities.remove(tempPreviewEntity);
+          tempPreviewEntity = null;
+        }
+        if (!activeToolRef.current) {
+          scene.screenSpaceCameraController.enableRotate = true;
+          scene.screenSpaceCameraController.enableTranslate = true;
+        }
+      }
+    }, Cesium.ScreenSpaceEventType.LEFT_UP);
+
+    // 4. LEFT_CLICK: Shape Click Creation OR Entity Selection
+    handler.setInputAction((click: any) => {
+      if (draggingMarkerEntity) return;
+
+      // Check Tactical Marker Placement Mode
+      if (isPlacingMarkerRef.current || activeToolRef.current === "marker") {
+        const coord = pickGlobeCoordinate(click.position);
+        if (coord) {
+          const newMarker: TacticalMarker = {
+            id: `marker-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            symbolType: selectedMarkerSymbolRef.current || "pin",
+            name: selectedMarkerLabelRef.current || selectedMarkerSymbolRef.current?.toUpperCase() || "MARKER",
+            lat: coord.lat,
+            lon: coord.lon,
+            color: selectedMarkerColorRef.current || "#ef4444",
+            createdAt: Date.now(),
+          };
+          onAddMarkerRef.current?.(newMarker);
+          onFinishPlacingMarkerRef.current?.();
+        }
+        return;
+      }
+
+      // Check Active Drawing Tool Mode
+      const currentTool = activeToolRef.current;
+      if (currentTool && currentTool !== "select") {
+        const coord = pickGlobeCoordinate(click.position);
+        if (!coord) return;
+
+        const colorStr = selectedColorRef.current || "#ef4444";
+        const weight = strokeWidthRef.current || 3;
+
+        if (currentTool === "circle") {
+          if (!activeDrawingCenter) {
+            activeDrawingCenter = coord;
+            activeDrawingPoints = [coord];
+          } else {
+            const radiusMeters = Math.max(Cesium.Cartesian3.distance(activeDrawingCenter.cartesian, coord.cartesian), 100);
+            const newCircle: DrawingObject = {
+              id: `draw-${Date.now()}`,
+              type: "circle",
+              name: `Circle Target (${(radiusMeters / 1000).toFixed(1)} km)`,
+              color: colorStr,
+              strokeWidth: weight,
+              fillOpacity: 0.25,
+              positions: [{ lat: activeDrawingCenter.lat, lon: activeDrawingCenter.lon }],
+              center: { lat: activeDrawingCenter.lat, lon: activeDrawingCenter.lon },
+              radiusMeters,
+              createdAt: Date.now(),
+            };
+            onAddDrawingRef.current?.(newCircle);
+            onCircleCompletedRef.current?.({ lat: activeDrawingCenter.lat, lon: activeDrawingCenter.lon }, radiusMeters);
+            onCircleRadiusChangeRef.current?.(null);
+
+            activeDrawingCenter = null;
+            activeDrawingPoints = [];
+            if (tempPreviewEntity) {
+              viewer.entities.remove(tempPreviewEntity);
+              tempPreviewEntity = null;
+            }
+          }
+          return;
+        }
+
+        if (currentTool === "line" || currentTool === "rectangle") {
+          if (activeDrawingPoints.length === 0) {
+            activeDrawingPoints = [coord];
+          } else {
+            const pt1 = activeDrawingPoints[0];
+            const pt2 = coord;
+            const newDrawing: DrawingObject = {
+              id: `draw-${Date.now()}`,
+              type: currentTool,
+              name: `${currentTool === "line" ? "Line" : "Rectangle"} ${new Date().toLocaleTimeString()}`,
+              color: colorStr,
+              strokeWidth: weight,
+              fillOpacity: 0.25,
+              positions: [
+                { lat: pt1.lat, lon: pt1.lon },
+                { lat: pt2.lat, lon: pt2.lon },
+              ],
+              createdAt: Date.now(),
+            };
+            onAddDrawingRef.current?.(newDrawing);
+            activeDrawingPoints = [];
+            if (tempPreviewEntity) {
+              viewer.entities.remove(tempPreviewEntity);
+              tempPreviewEntity = null;
+            }
+          }
+          return;
+        }
+
+        if (currentTool === "polyline" || currentTool === "polygon") {
+          activeDrawingPoints.push(coord);
+          return;
+        }
+      }
+
+      // Default Entity Pick
       const pickedObject = scene.pick(click.position);
       if (Cesium.defined(pickedObject)) {
         const payload = pickedObject.primitive ? pickedObject.primitive.id : null;
@@ -471,6 +820,67 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
         }
       }
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+    // Freehand Pencil Mouse Down/Up
+    handler.setInputAction((click: any) => {
+      if (activeToolRef.current === "pencil") {
+        isPencilMouseDown = true;
+        const coord = pickGlobeCoordinate(click.position);
+        if (coord) {
+          activeDrawingPoints = [coord];
+        }
+      }
+    }, Cesium.ScreenSpaceEventType.LEFT_DOWN);
+
+    handler.setInputAction(() => {
+      if (activeToolRef.current === "pencil" && isPencilMouseDown) {
+        isPencilMouseDown = false;
+        if (activeDrawingPoints.length >= 2) {
+          const newDrawing: DrawingObject = {
+            id: `draw-${Date.now()}`,
+            type: "pencil",
+            name: `Freehand ${new Date().toLocaleTimeString()}`,
+            color: selectedColorRef.current || "#ef4444",
+            strokeWidth: strokeWidthRef.current || 3,
+            fillOpacity: 0.25,
+            positions: activeDrawingPoints.map(p => ({ lat: p.lat, lon: p.lon })),
+            createdAt: Date.now(),
+          };
+          onAddDrawingRef.current?.(newDrawing);
+        }
+        activeDrawingPoints = [];
+        if (tempPreviewEntity) {
+          viewer.entities.remove(tempPreviewEntity);
+          tempPreviewEntity = null;
+        }
+      }
+    }, Cesium.ScreenSpaceEventType.LEFT_UP);
+
+    // Right Click / Double Click to finish multi-point shape
+    const finishMultiPoint = () => {
+      const tool = activeToolRef.current;
+      if ((tool === "polyline" || tool === "polygon") && activeDrawingPoints.length >= 2) {
+        const newDrawing: DrawingObject = {
+          id: `draw-${Date.now()}`,
+          type: tool,
+          name: `${tool === "polyline" ? "Polyline" : "Polygon"} ${new Date().toLocaleTimeString()}`,
+          color: selectedColorRef.current || "#ef4444",
+          strokeWidth: strokeWidthRef.current || 3,
+          fillOpacity: 0.25,
+          positions: activeDrawingPoints.map(p => ({ lat: p.lat, lon: p.lon })),
+          createdAt: Date.now(),
+        };
+        onAddDrawingRef.current?.(newDrawing);
+      }
+      activeDrawingPoints = [];
+      if (tempPreviewEntity) {
+        viewer.entities.remove(tempPreviewEntity);
+        tempPreviewEntity = null;
+      }
+    };
+
+    handler.setInputAction(finishMultiPoint, Cesium.ScreenSpaceEventType.RIGHT_CLICK);
+    handler.setInputAction(finishMultiPoint, Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
     // Mouse Move Hover handler
     let hoveredPrimitive: any = null;
@@ -847,7 +1257,7 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
     let currentPos: Cesium.Cartesian3 | null = null;
     const ghost = viewer.entities.add({
       id: "ghost-launch-marker",
-      position: new Cesium.CallbackProperty(() => currentPos || Cesium.Cartesian3.ZERO, false),
+      position: new Cesium.CallbackProperty(() => currentPos || Cesium.Cartesian3.ZERO, false) as any,
       billboard: {
         image: `data:image/svg+xml;utf8,${encodeURIComponent(`
           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1285,7 +1695,7 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
       const entities: Cesium.Entity[] = [];
       tradeRoutes.forEach((route) => {
         const flatCoords: number[] = [];
-        route.coordinates.forEach(([lon, lat]) => {
+        route.coordinates.forEach(([lon, lat]: [number, number]) => {
           flatCoords.push(lon, lat);
         });
 
@@ -1482,7 +1892,7 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
           highlightColor = Cesium.Color.fromCssColorString(ent.type === "Civil War Zone" ? "#991B1B" : "#A855F7");
         }
       } else if (selectedEntityType === "CountryIntelligence") {
-        const centroid = CountryCentroids.find(c => c.code === selectedEntityId || c.name === selectedEntityId);
+        const centroid = CountryCentroids.find((c: any) => c.code === selectedEntityId || c.name === selectedEntityId);
         if (centroid) {
           coords = [centroid.lon, centroid.lat];
           highlightColor = Cesium.Color.RED;
@@ -1622,7 +2032,7 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
         const ent = conflicts.find(c => c.id === selectedEntityId);
         if (ent) coords = [ent.lon, ent.lat];
       } else if (selectedEntityType === "CountryIntelligence") {
-        const centroid = CountryCentroids.find(c => c.code === selectedEntityId || c.name === selectedEntityId);
+        const centroid = CountryCentroids.find((c: any) => c.code === selectedEntityId || c.name === selectedEntityId);
         if (centroid) coords = [centroid.lon, centroid.lat];
       } else if (selectedEntityType === "Cargo Ship" || selectedEntityType === "Naval Vessel") {
         const ent = ships.find(s => s.id === selectedEntityId);
@@ -1675,22 +2085,162 @@ export const CesiumGlobe: React.FC<CesiumGlobeProps> = ({
     });
   }, [cameraTarget]);
 
+  // Render drawings on Cesium globe
+  React.useEffect(() => {
+    const ds = drawingsDataSourceRef.current;
+    if (!ds) return;
+    ds.entities.removeAll();
+
+    if (!drawings || drawings.length === 0) return;
+
+    for (const d of drawings) {
+      const color = Cesium.Color.fromCssColorString(d.color || "#ef4444");
+
+      if (d.type === "pencil" || d.type === "line" || d.type === "polyline") {
+        const positions = d.positions.map(p => Cesium.Cartesian3.fromDegrees(p.lon, p.lat, p.alt || 0));
+        ds.entities.add({
+          id: `drawing-${d.id}`,
+          polyline: {
+            positions,
+            width: d.strokeWidth || 3,
+            material: color,
+            clampToGround: true,
+          },
+        });
+      } else if (d.type === "rectangle" && d.positions.length >= 2) {
+        const lats = d.positions.map(p => p.lat);
+        const lons = d.positions.map(p => p.lon);
+        const south = Math.min(...lats);
+        const north = Math.max(...lats);
+        const west = Math.min(...lons);
+        const east = Math.max(...lons);
+
+        ds.entities.add({
+          id: `drawing-${d.id}`,
+          rectangle: {
+            coordinates: Cesium.Rectangle.fromDegrees(west, south, east, north),
+            material: color.withAlpha(d.fillOpacity || 0.25),
+            outline: true,
+            outlineColor: color,
+            outlineWidth: d.strokeWidth || 2,
+            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          },
+        });
+      } else if (d.type === "polygon" && d.positions.length >= 3) {
+        const positions = d.positions.map(p => Cesium.Cartesian3.fromDegrees(p.lon, p.lat));
+        ds.entities.add({
+          id: `drawing-${d.id}`,
+          polygon: {
+            hierarchy: new Cesium.PolygonHierarchy(positions),
+            material: color.withAlpha(d.fillOpacity || 0.25),
+            outline: true,
+            outlineColor: color,
+            outlineWidth: d.strokeWidth || 2,
+            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          },
+        });
+      } else if (d.type === "circle" && d.center && d.radiusMeters) {
+        ds.entities.add({
+          id: `drawing-${d.id}`,
+          position: Cesium.Cartesian3.fromDegrees(d.center.lon, d.center.lat),
+          ellipse: {
+            semiMajorAxis: d.radiusMeters,
+            semiMinorAxis: d.radiusMeters,
+            material: color.withAlpha(d.fillOpacity || 0.25),
+            outline: true,
+            outlineColor: color,
+            outlineWidth: d.strokeWidth || 2,
+            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          },
+        });
+      }
+    }
+  }, [drawings]);
+
+  // Render tactical markers on Cesium globe
+  React.useEffect(() => {
+    const ds = tacticalMarkersDataSourceRef.current;
+    if (!ds) return;
+    ds.entities.removeAll();
+
+    if (!tacticalMarkers || tacticalMarkers.length === 0) return;
+
+    for (const m of tacticalMarkers) {
+      const svgUrl = tacticalMarkersService.generateSvgDataUrl(m.symbolType, m.color || "#ef4444");
+      ds.entities.add({
+        id: `marker-${m.id}`,
+        position: Cesium.Cartesian3.fromDegrees(m.lon, m.lat, m.alt || 0),
+        billboard: {
+          image: svgUrl,
+          scale: m.scale || 0.9,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+        },
+        label: {
+          text: m.name || m.symbolType.toUpperCase(),
+          font: "bold 11px monospace",
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          pixelOffset: new Cesium.Cartesian2(0, 6),
+          verticalOrigin: Cesium.VerticalOrigin.TOP,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+        },
+      });
+    }
+  }, [tacticalMarkers]);
+
   const handleZoomIn = () => {
     const viewer = viewerRef.current;
-    if (!viewer) return;
+    if (!viewer || viewer.isDestroyed()) return;
     viewer.camera.zoomIn(viewer.camera.positionCartographic.height * 0.3);
   };
 
   const handleZoomOut = () => {
     const viewer = viewerRef.current;
-    if (!viewer) return;
+    if (!viewer || viewer.isDestroyed()) return;
     viewer.camera.zoomOut(viewer.camera.positionCartographic.height * 0.3);
   };
 
   return (
     <div className="w-full h-full relative select-none">
-      {/* 3D Container */}
-      <div ref={containerRef} className="w-full h-full bg-background-primary" />
+      {/* 3D Container with Direct Drag and Drop for Tactical Symbols */}
+      <div
+        ref={containerRef}
+        className="w-full h-full bg-background-primary"
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          const viewer = viewerRef.current;
+          if (!containerRef.current || !viewer || viewer.isDestroyed()) return;
+          const symbolType = e.dataTransfer.getData("symbolType") as TacticalSymbolType;
+          if (!symbolType) return;
+          const rect = containerRef.current.getBoundingClientRect();
+          const windowPos = new Cesium.Cartesian2(e.clientX - rect.left, e.clientY - rect.top);
+          const ray = viewer.camera.getPickRay(windowPos);
+          let cartesian = ray ? viewer.scene.globe.pick(ray, viewer.scene) : undefined;
+          if (!cartesian) {
+            cartesian = viewer.camera.pickEllipsoid(windowPos, viewer.scene.globe.ellipsoid) || undefined;
+          }
+          if (cartesian) {
+            const carto = Cesium.Cartographic.fromCartesian(cartesian);
+            const newMarker: TacticalMarker = {
+              id: `marker-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+              symbolType,
+              name: symbolType.toUpperCase(),
+              lat: Cesium.Math.toDegrees(carto.latitude),
+              lon: Cesium.Math.toDegrees(carto.longitude),
+              color: selectedMarkerColor || "#ef4444",
+              createdAt: Date.now(),
+            };
+            onAddMarker?.(newMarker);
+          }
+        }}
+      />
 
       {/* Zoom Controls (Bottom Right) */}
       <div className="absolute bottom-10 right-4 z-40 flex flex-col gap-1 bg-black border border-white/10 p-1 rounded shadow-xl overflow-hidden">

@@ -1,54 +1,56 @@
 # Atlas - Geospatial Intelligence Platform
 
-An interactive, high-density 3D global intelligence platform that aggregates real-time metrics, telemetry, and geopolitical events. The platform displays real-time aviation vectors, satellite orbital paths, maritime AIS ship transponders, military bases, seismic alerts, nuclear reactors, and oil refineries on a 3D digital twin of the Earth.
+An interactive, high-density 3D global intelligence platform that aggregates real-time metrics, telemetry, and live feeds. The platform displays real-time aviation vectors, satellite orbital paths, maritime AIS ship transponders, military bases, seismic alerts, nuclear reactors, data centers, and oil refineries on a 3D digital twin of the Earth.
 
 ---
 
 ## Abstract
 
-**Atlas** is a geospatial command-and-control dashboard designed for high-information-density monitoring. By combining automated orbital mechanics calculation (SGP4), live flight tracking (OpenSky API), maritime vessel routes (AIS feeds), and real-time news indexing, Atlas builds an active situational picture. The application features a split-pane interface: a 3D viewport powered by CesiumJS, and a console sidebar featuring a Bloomberg-style live news terminal and telemetry inspectors.
+**Atlas** is a geospatial command-and-control dashboard designed for high-information-density monitoring. By combining automated orbital mechanics calculations (SGP4), live flight tracking (OpenSky API), maritime vessel routes (AIS feeds), and real-time news indexing, Atlas builds an active situational picture. The application features a split-pane interface: a 3D viewport powered by CesiumJS, and a console sidebar featuring a Bloomberg-style live news terminal and telemetry inspectors.
 
 ---
 
 ## Table of Contents
 
 - [Abstract](#abstract)
-- [Detailed Features](#detailed-features)
+- [Key Features](#key-features)
 - [System Architecture](#system-architecture)
+- [External APIs & Data Sources](#external-apis--data-sources)
 - [Technology Stack](#technology-stack)
 - [Detailed API Specifications](#detailed-api-specifications)
 - [Missile Range Simulator Architecture](#missile-range-simulator-architecture)
-- [Detailed Project Structure](#detailed-project-structure)
-- [Installation](#installation)
+- [Project Directory Structure](#project-directory-structure)
+- [System Setup & Installation](#system-setup--installation)
 - [Environment Variables](#environment-variables)
 - [Running the Project](#running-the-project)
 - [Usage Guide](#usage-guide)
-- [Supported Layers](#supported-layers)
-- [Performance Optimizations](#performance-optimizations)
+- [Supported Telemetry Layers](#supported-telemetry-layers)
+- [Performance & Rendering Optimizations](#performance--rendering-optimizations)
+- [Contributions](#contributions)
 - [License](#license)
 
 ---
 
-## Detailed Features
+## Key Features
 
 ### 1. Live 3D Globe Visualizations
 - Powered by CesiumJS utilizing WebGL. Batch renders thousands of billboards, polyline vectors, and labels on a high-fidelity WGS84 ellipsoid model.
 - Supports dynamic terrain meshes, real-world solar lighting orientation, and atmosphere scattering halos.
+- Country land borders are rendered with a custom thin red stroke layout clamped to the ground.
 
 ### 2. Orbital Telemetry Calculations
 - Automatically propagates active satellite trajectories.
 - Utilizes **SGP4 (Simplified General Perturbations 4)** orbital models with real-time Two-Line Element (TLE) feeds from CelesTrak.
 - Displays computed footprint coverage radiuses on the surface and draws the projected orbital path.
 
-### 3. Infinite Flight Simulator (Aviation Vectors)
+### 3. Flight Telemetry (Aviation Vectors)
 - Integrates the **OpenSky Network REST API** to poll real aircraft positions.
-- Integrates an active **local physics simulator** generating 350+ commercial, private, and military flights traveling between 20 global hubs.
 - Propagates coordinates in real time (every second) using heading, velocity, and cosine latitude scales to bypass API rate limits (HTTP 429).
 - Re-calculates flight paths and headings dynamically as planes reach their destinations.
 
 ### 4. AIS Maritime Tracking
 - Queries the **Fintraffic Digitraffic AIS API** to fetch real vessel coordinates in the Baltic Sea, expanded to support up to 600 concurrent live vessels.
-- Employs 45+ fallback merchant tankers and naval combatants stationed at global chokepoints (e.g. Suez, Malacca, Panama, Hormuz).
+- Employs fallback merchant tankers and naval combatants stationed at global chokepoints (e.g. Suez, Malacca, Panama, Hormuz).
 
 ### 5. Bloomberg-Style Markets Terminal
 - High-density monospace tabular panel showing equity indices and digital assets.
@@ -57,11 +59,28 @@ An interactive, high-density 3D global intelligence platform that aggregates rea
 - Standard Bloomberg ticker designations (e.g. `SENSEX:IND`, `XBT:CUR`).
 
 ### 6. Geopolitical News & RSS Feeds
-- Operations feed compiling RSS alerts from Reuters World and defense news repositories.
+- Operations feed compiling RSS alerts from international news repositories.
 - Custom priority parsing highlighting breaking events and military movements.
 
 ### 7. Search Console & Command Center
 - Keyboard-accessible console (`Ctrl + K`) querying cities, airports, satellites, flights, and coordinates.
+
+### 8. 3D Vector Drawing Tools
+- Integrated floating HUD sub-toolbar attached to the right vertical toolbar.
+- **6 Vector Tools**: Freehand Pencil, Straight Line, Polyline, Rectangle, Polygon, Circle.
+- **Styling & Controls**: Live color palette, stroke width, fill opacity, undo/redo stack, clear all, and `localStorage` persistence (`atlas_drawings_v1`).
+- **Terrain Clamping**: Clamped to 3D surface terrain (`HeightReference.CLAMP_TO_GROUND`) with live circular radius ($km/m$) and surface area ($sq\ km$) HUD metrics.
+
+### 9. Tactical Markers & Drag-and-Drop Symbols
+- **20+ Professional Map Symbols**: Pin, Flag, Star, Checkpoint, Observation, Camera, Airport, Hospital, School, Factory, Warehouse, Power Plant, Port, Fuel, Warning, Police, Fire Station, Home, Office, Custom Label.
+- **Direct HTML5 Drag & Drop**: Drag any symbol directly from the side drawer onto the 3D globe canvas to drop at exact coordinates without dialogs or textboxes.
+- **1-Click Placement & Live Dragging**: Click symbol for instant crosshair placement or click-and-hold placed markers on the globe to reposition in real time (`atlas_tactical_markers_v1`).
+
+### 10. Automated Target Area Analysis & OpenStreetMap Overpass API
+- **Automated Trigger**: Completing a Circle drawing automatically calculates center coordinates, radius ($km$), surface area ($sq\ km$), and opens the Target Area Analysis panel.
+- **0ms Instant Local Scan**: Immediately populates active local entities (Airports, Military Installations, Nuclear Facilities, Earthquakes, Conflicts, Ships, Aircraft, Satellites, Refineries) within the circle boundary with 0ms lag.
+- **Background Overpass OSM Querying**: Queries live OpenStreetMap nodes/ways for Hospitals, Schools, Universities, Police Stations, Fire Stations, Pharmacies, Banks, Fuel Stations, Ports, Power Plants, and Dams using a 3-second `AbortController` timeout.
+- **Interactive Grouped List & FlyTo**: Displays detected mapped entities grouped by category with distance from circle center ($km$) and smooth 3D camera FlyTo capability.
 
 ---
 
@@ -82,6 +101,23 @@ graph TD
 
 - **Frontend**: Renders the 3D canvas, manages mouse screen-space actions, handles HUD state overrides, and formats details sheets.
 - **Backend**: Asynchronously pools external APIs, manages position interpolation loops, and exposes cached REST endpoints.
+
+---
+
+## External APIs & Data Sources
+
+Atlas relies on a series of open APIs and spatial feeds to aggregate real-time data:
+
+| Dataset / Layer | Provider / API Source | Endpoint URL | Fetch Frequency | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| **Local POIs** | OpenStreetMap Overpass | `https://overpass-api.de/api/interpreter` | On Demand (3s Timeout) | Hospitals, Schools, Police, Fire Stations, Banks, Fuel, Ports, Power Plants within circle. |
+| **Satellites** | CelesTrak | `https://celestrak.org/NORAD/elements/gp.php` | Daily / Cached | Pulls active Three-Line Elements (TLEs) for orbit propagation. |
+| **Aircraft** | OpenSky Network | `https://opensky-network.org/api/states/all` | Every 20 seconds | Live transponder state vectors (coordinate, heading, speed). |
+| **Maritime Ships** | Fintraffic Digitraffic | `https://api.digitraffic.fi/api/v1/metadata/vessels` | Every 60 seconds | Live Baltic transponder telemetry and vessel metadata. |
+| **Earthquakes** | USGS (Seismic) | `https://earthquake.usgs.gov/earthquakes/feed/...` | Every 60 seconds | Magnitude 4.5+ global earthquake feeds. |
+| **Geopolitics** | RestCountries & World Bank | `https://api.worldbank.org/v2/country/...` | On Demand | Macroeconomic metrics (GDP, Inflation, Military Expenditure). |
+| **News RSS Feeds** | BBC, Al Jazeera, etc. | Various RSS feeds | Every 5 minutes | Parsing breaking international operations and world news. |
+| **Country Borders** | Natural Earth Vector | GitHub Raw GeoJSON | Cached locally | Coordinates for rendering country boundary lines. |
 
 ---
 
@@ -210,7 +246,7 @@ The FastAPI backend exposes the following REST endpoints:
 The Missile Simulator is designed as a tactical tool mapping weapon threat range circles.
 
 ### 1. Database Specifications
-Ingests [missiles.json](file:///c:/Users/ravan/Desktop/2609atlas/missiles.json) containing 100 historical, modern, and next-generation weapons with fields:
+Ingests `missiles.json` containing 100 historical, modern, and next-generation weapons with fields:
 - `name`: Tectonic designation (e.g. `Agni-V`, `Trident II`, `Iskander-M`).
 - `country`: Mapped sovereign operators.
 - `type`: Category profile (ICBM, SRBM, SLBM, Hypersonic Cruise).
@@ -238,7 +274,7 @@ Using standard Euclidean circles on flat maps introduces severe projection disto
 
 ---
 
-## Detailed Project Structure
+## Project Directory Structure
 
 ```text
 2609atlas/
@@ -263,7 +299,7 @@ Using standard Euclidean circles on flat maps introduces severe projection disto
     ├── src/
     │   ├── components/
     │   │   ├── globe/
-    │   │   │   └── CesiumGlobe.tsx # WebGL canvas, borders styler, target crosshair, range circles
+    │   │   │   └── CesiumGlobe.tsx # WebGL canvas, borders outlines, target crosshair, range circles
     │   │   ├── search/
     │   │   │   └── SearchModal.tsx # Command console (Ctrl+K)
     │   │   └── sidebar/
@@ -280,43 +316,57 @@ Using standard Euclidean circles on flat maps introduces severe projection disto
 
 ---
 
-## Installation
+## System Setup & Installation
+
+Follow these steps to set up the repository locally.
 
 ### 1. Prerequisites
-- Node.js (v18+)
-- Python (v3.11+)
-- Git
+- **Node.js** (v18 or higher)
+- **Python** (v3.11 or higher)
+- **Git**
 
 ### 2. Backend Setup
-```bash
-# Navigate to the backend directory
-cd backend
-
-# Create a virtual environment
-python -m venv .venv
-
-# Activate the virtual environment
-# On Windows (Command Prompt/PowerShell):
-.venv\Scripts\activate
-# On macOS/Linux:
-source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
+1. Open your terminal and navigate to the `backend` folder:
+   ```bash
+   cd backend
+   ```
+2. Create a virtual environment:
+   ```bash
+   python -m venv .venv
+   ```
+3. Activate the virtual environment:
+   - **Windows (CMD)**:
+     ```cmd
+     .venv\Scripts\activate.bat
+     ```
+   - **Windows (PowerShell)**:
+     ```powershell
+     .venv\Scripts\Activate.ps1
+     ```
+   - **macOS/Linux**:
+     ```bash
+     source .venv/bin/activate
+     ```
+4. Install all dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
 ### 3. Frontend Setup
-```bash
-# Navigate to the frontend directory
-cd ../frontend
-
-# Install node dependencies
-npm install
-```
+1. Open a new terminal and navigate to the `frontend` folder:
+   ```bash
+   cd frontend
+   ```
+2. Install node dependencies:
+   ```bash
+   npm install
+   ```
 
 ---
 
 ## Environment Variables
+
+The project runs using standard local environment variables. By default, it connects to local hosts.
 
 ### Frontend (`frontend/.env` - optional)
 ```env
@@ -326,27 +376,28 @@ VITE_API_URL=http://localhost:8000
 ### Backend (`backend/.env` - optional)
 ```env
 PORT=8000
-HOST=0.0.0.0
+HOST=127.0.0.1
 ```
 
 ---
 
 ## Running the Project
 
-Both servers must run concurrently for local operation.
+Both servers must run concurrently.
 
 ### 1. Start the Backend API
-Run inside the activated virtual environment in the `backend` folder:
+In your backend terminal (with the virtual environment active):
 ```bash
 python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### 2. Start the Frontend Dev Server
-Run from the `frontend` folder:
+In your frontend terminal:
 ```bash
 npm run dev
 ```
-Open **[http://localhost:3000/](http://localhost:3000/)** in your browser.
+
+The application is now running. Open your browser and navigate to **[http://localhost:3000/](http://localhost:3000/)**.
 
 ---
 
@@ -354,8 +405,8 @@ Open **[http://localhost:3000/](http://localhost:3000/)** in your browser.
 
 - **Camera Navigation**:
   - **Left Click + Drag**: Pan the globe.
-  - **Right Click + Drag / Scroll Wheel**: Zoom.
-  - **Middle Click / Control + Left Click**: Orbit and tilt.
+  - **Right Click + Drag / Scroll Wheel**: Zoom in/out.
+  - **Middle Click / Control + Left Click**: Orbit and tilt the camera.
 - **Toggle Layers**: Toggle layers in the left sidebar menu (Aviation, Satellites, Maritime, Military).
 - **Search Modal**: Press `Ctrl + K` to trigger the query dialogue.
 - **Missile Simulator**: Click the rocket launcher icon in the right sidebar toolbar. Select a system, move the target crosshair, and click to view reach limits. Click "Reset Simulation" in the HUD to clear.
@@ -363,7 +414,7 @@ Open **[http://localhost:3000/](http://localhost:3000/)** in your browser.
 
 ---
 
-## Supported Layers
+## Supported Telemetry Layers
 
 ### Satellites
 Active orbits calculated using SGP4. Selection draws full orbital projection ellipses.
@@ -385,3 +436,44 @@ Industrial oil refineries showing barrel processing stats (bpd).
 
 ### Marine Routes
 Dashed shipping corridors and naval patrol vectors clamped to sea level.
+
+---
+
+## Performance & Rendering Optimizations
+
+- **Billboard Collection Instancing**: Hundreds of flight vectors, ship trackers, and satellite markers are batched within single Cesium `BillboardCollection` loops, eliminating standard entity construction latency.
+- **Primitive Polyline Buffering**: Country border geometries bypass standard high-overhead GeoJSON entity loaders, instead converting multi-line polygons directly into primitives for lightweight rendering.
+- **Frame-Rate Throttling**: The render loop yields GPU threads when no state ticks or user interaction triggers are active.
+
+---
+
+## Contributions
+
+We welcome contributions to the Atlas platform! To submit your improvements:
+
+1. **Fork the Repository**: Create a personal copy of the repository on GitHub.
+2. **Create a Feature Branch**:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+3. **Commit Changes**: Make clear, well-structured, and documented commits.
+4. **Push & Create PR**: Push your branch to GitHub and open a Pull Request (PR) explaining the change.
+
+### Coding Guidelines
+- **TypeScript**: Ensure all new types are properly documented and resolved.
+- **Style Rules**: Style adjustments must maintain the dark, glassmorphic layout theme.
+
+---
+
+## Developer
+
+- **Name**: Viraj Ravani
+- **LinkedIn**: [linkedin.com/in/virajravani](https://linkedin.com/in/virajravani)
+- **Portfolio**: [v3ravani.github.io](https://v3ravani.github.io)
+- **GitHub**: [github.com/v3ravani](https://github.com/v3ravani)
+
+---
+
+## License
+
+This project is licensed under the MIT License. See the LICENSE file for details.

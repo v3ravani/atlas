@@ -20,8 +20,19 @@ import type {
 } from "./services/api";
 import {
   FiSearch, FiInfo, FiActivity, FiAlertTriangle,
-  FiTrendingUp, FiShield, FiVideo, FiRss, FiTarget, FiX
+  FiTrendingUp, FiShield, FiVideo, FiRss, FiTarget, FiX,
+  FiEdit3, FiMapPin
 } from "react-icons/fi";
+import { drawingsService, calculateCircleAreaSqKm, isPointInCircle } from "./services/drawingsService";
+import type { DrawingObject, DrawingType } from "./services/drawingsService";
+import { tacticalMarkersService } from "./services/tacticalMarkersService";
+import type { TacticalMarker, TacticalSymbolType } from "./services/tacticalMarkersService";
+import { overpassService, calculateHaversineDistance } from "./services/overpassService";
+import type { MappedEntity } from "./services/overpassService";
+import { DrawingToolbar } from "./components/drawing/DrawingToolbar";
+import { TacticalSymbolDrawer } from "./components/drawing/TacticalSymbolDrawer";
+import type { AreaAnalysisData } from "./components/sidebar/AreaAnalysisPanel";
+import { compileGeopoliticalDossier, getOfflineGeopoliticalDossier } from "./services/geopoliticsService";
 
 export interface CctvLocation {
   id: string;
@@ -218,12 +229,248 @@ function App() {
 
   // UI state
   const [leftActivePopup, setLeftActivePopup] = React.useState<string | null>(null);
-  const [rightActivePanel, setRightActivePanel] = useLocalStorage<"search" | "news" | "markets" | "alerts" | "details" | null>("atlas_right_active_panel", "news");
+  const [rightActivePanel, setRightActivePanel] = useLocalStorage<"search" | "news" | "markets" | "alerts" | "details" | "analysis" | null>("atlas_right_active_panel", "news");
   const [isMeasuringDistance, setIsMeasuringDistance] = React.useState(false);
   const [currentTime, setCurrentTime] = React.useState(new Date());
   const [mapStyle, setMapStyle] = useLocalStorage<string>("atlas_map_style", "dark"); // Default is dark
   const [flyToTrigger, setFlyToTrigger] = React.useState(0);
   const [cameraTarget, setCameraTarget] = React.useState<{ lat: number; lon: number; height: number } | null>(null);
+
+  // Drawing & Tactical Marker state
+  const [drawings, setDrawings] = React.useState<DrawingObject[]>(() => drawingsService.loadDrawings());
+  const [tacticalMarkers, setTacticalMarkers] = React.useState<TacticalMarker[]>(() => tacticalMarkersService.loadMarkers());
+  const [activeDrawingTool, setActiveDrawingTool] = React.useState<DrawingType | "marker" | "select" | null>(null);
+  const [drawingColor, setDrawingColor] = React.useState("#ef4444");
+  const [drawingStrokeWidth, setDrawingStrokeWidth] = React.useState(3);
+  const [activeCircleRadius, setActiveCircleRadius] = React.useState<number | null>(null);
+
+  // Undo / Redo stacks
+  const [undoStack, setUndoStack] = React.useState<DrawingObject[][]>([]);
+  const [redoStack, setRedoStack] = React.useState<DrawingObject[][]>([]);
+
+  // Tactical Marker Palette Modal state
+  const [isMarkerModalOpen, setIsMarkerModalOpen] = React.useState(false);
+  const [selectedMarkerSymbol, setSelectedMarkerSymbol] = React.useState<TacticalSymbolType>("pin");
+  const [_markerLabel, _setMarkerLabel] = React.useState("");
+  const [_markerColor, _setMarkerColor] = React.useState("#ef4444");
+  const [isPlacingMarker, setIsPlacingMarker] = React.useState(false);
+
+  // Area Analysis state
+  const [areaAnalysisData, setAreaAnalysisData] = React.useState<AreaAnalysisData | null>(null);
+
+  // Drawing Handlers
+  const handleAddDrawing = React.useCallback((newDrawing: DrawingObject) => {
+    setUndoStack(prev => [...prev, drawings]);
+    setRedoStack([]);
+    setDrawings(prev => {
+      const next = [...prev, newDrawing];
+      drawingsService.saveDrawings(next);
+      return next;
+    });
+  }, [drawings]);
+
+  const handleAddMarker = React.useCallback((newMarker: TacticalMarker) => {
+    setTacticalMarkers(prev => {
+      const next = [...prev, newMarker];
+      tacticalMarkersService.saveMarkers(next);
+      return next;
+    });
+  }, []);
+
+  const handleUndo = React.useCallback(() => {
+    if (undoStack.length === 0) return;
+    const previous = undoStack[undoStack.length - 1];
+    setRedoStack(prev => [...prev, drawings]);
+    setDrawings(previous);
+    drawingsService.saveDrawings(previous);
+    setUndoStack(prev => prev.slice(0, -1));
+  }, [undoStack, drawings]);
+
+  const handleRedo = React.useCallback(() => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setUndoStack(prev => [...prev, drawings]);
+    setDrawings(next);
+    drawingsService.saveDrawings(next);
+    setRedoStack(prev => prev.slice(0, -1));
+  }, [redoStack, drawings]);
+
+  const handleClearAll = React.useCallback(() => {
+    setUndoStack(prev => [...prev, drawings]);
+    setRedoStack([]);
+    setDrawings([]);
+    setTacticalMarkers([]);
+    drawingsService.saveDrawings([]);
+    tacticalMarkersService.saveMarkers([]);
+  }, [drawings]);
+
+  // Circle Area Analysis Trigger Handler
+  const handleCircleCompleted = React.useCallback(async (center: { lat: number; lon: number }, radiusMeters: number) => {
+    const areaSqKm = calculateCircleAreaSqKm(radiusMeters);
+    setAreaAnalysisData({
+      center,
+      radiusMeters,
+      areaSqKm,
+      entities: [],
+      loading: true,
+    });
+    setRightActivePanel("analysis");
+
+    // Collect matching local dataset items first
+    const localEntities: MappedEntity[] = [];
+
+    // 1. Airports
+    airports.forEach(ap => {
+      if (isPointInCircle(ap.lat, ap.lon, center.lat, center.lon, radiusMeters)) {
+        localEntities.push({
+          id: `ap-${ap.id}`,
+          name: ap.name,
+          category: "Airports",
+          lat: ap.lat,
+          lon: ap.lon,
+          distanceKm: parseFloat(calculateHaversineDistance(center.lat, center.lon, ap.lat, ap.lon).toFixed(2)),
+          details: `ICAO: ${ap.icao} | Type: ${ap.type}`,
+        });
+      }
+    });
+
+    // 2. Military Installations
+    military.forEach(m => {
+      if (isPointInCircle(m.lat, m.lon, center.lat, center.lon, radiusMeters)) {
+        localEntities.push({
+          id: `mil-${m.id}`,
+          name: m.name,
+          category: "Military Installations",
+          lat: m.lat,
+          lon: m.lon,
+          distanceKm: parseFloat(calculateHaversineDistance(center.lat, center.lon, m.lat, m.lon).toFixed(2)),
+          details: `Country: ${m.country} | Type: ${m.type}`,
+        });
+      }
+    });
+
+    // 3. Nuclear Facilities
+    nuclear.forEach(n => {
+      if (isPointInCircle(n.lat, n.lon, center.lat, center.lon, radiusMeters)) {
+        localEntities.push({
+          id: `nuc-${n.id}`,
+          name: n.name,
+          category: "Nuclear Facilities",
+          lat: n.lat,
+          lon: n.lon,
+          distanceKm: parseFloat(calculateHaversineDistance(center.lat, center.lon, n.lat, n.lon).toFixed(2)),
+          details: `Type: ${n.type} | Operator: ${n.operator}`,
+        });
+      }
+    });
+
+    // 4. Earthquakes
+    earthquakes.forEach(e => {
+      if (isPointInCircle(e.lat, e.lon, center.lat, center.lon, radiusMeters)) {
+        localEntities.push({
+          id: `eq-${e.id}`,
+          name: `M ${e.magnitude} Earthquake`,
+          category: "Earthquakes",
+          lat: e.lat,
+          lon: e.lon,
+          distanceKm: parseFloat(calculateHaversineDistance(center.lat, center.lon, e.lat, e.lon).toFixed(2)),
+          details: `Depth: ${e.depth}km | ${e.location}`,
+        });
+      }
+    });
+
+    // 5. Conflict Zones
+    conflicts.forEach(c => {
+      if (isPointInCircle(c.lat, c.lon, center.lat, center.lon, radiusMeters)) {
+        localEntities.push({
+          id: `cz-${c.id}`,
+          name: `${c.region} (${c.country})`,
+          category: "Conflict Zones",
+          lat: c.lat,
+          lon: c.lon,
+          distanceKm: parseFloat(calculateHaversineDistance(center.lat, center.lon, c.lat, c.lon).toFixed(2)),
+          details: c.status,
+        });
+      }
+    });
+
+    // 6. Live Aircraft
+    aircraft.forEach(a => {
+      if (isPointInCircle(a.lat, a.lon, center.lat, center.lon, radiusMeters)) {
+        localEntities.push({
+          id: `ac-${a.id}`,
+          name: a.callsign ? `Flight ${a.callsign}` : `Aircraft ${a.icao24}`,
+          category: "Aircraft",
+          lat: a.lat,
+          lon: a.lon,
+          distanceKm: parseFloat(calculateHaversineDistance(center.lat, center.lon, a.lat, a.lon).toFixed(2)),
+          details: `Speed: ${a.speed}km/h | Alt: ${Math.round(a.alt)}m`,
+        });
+      }
+    });
+
+    // 7. Satellites overhead
+    satellites.forEach(s => {
+      if (isPointInCircle(s.lat, s.lon, center.lat, center.lon, radiusMeters)) {
+        localEntities.push({
+          id: `sat-${s.id}`,
+          name: s.name,
+          category: "Satellites",
+          lat: s.lat,
+          lon: s.lon,
+          distanceKm: parseFloat(calculateHaversineDistance(center.lat, center.lon, s.lat, s.lon).toFixed(2)),
+          details: `Alt: ${Math.round(s.alt)}km | Speed: ${s.velocity}km/s`,
+        });
+      }
+    });
+
+    // 8. Ships
+    ships.forEach(sh => {
+      if (isPointInCircle(sh.lat, sh.lon, center.lat, center.lon, radiusMeters)) {
+        localEntities.push({
+          id: `sh-${sh.id}`,
+          name: sh.name,
+          category: sh.type === "Naval Vessel" ? "Military Installations" : "Other POI",
+          lat: sh.lat,
+          lon: sh.lon,
+          distanceKm: parseFloat(calculateHaversineDistance(center.lat, center.lon, sh.lat, sh.lon).toFixed(2)),
+          details: `Type: ${sh.type} | Speed: ${sh.speed}kts`,
+        });
+      }
+    });
+
+    // Populate local entities immediately with 0ms lag!
+    setAreaAnalysisData({
+      center,
+      radiusMeters,
+      areaSqKm,
+      entities: localEntities,
+      loading: false,
+    });
+
+    // Background asynchronous Overpass OSM query
+    overpassService.fetchEntitiesInRadius(center.lat, center.lon, radiusMeters)
+      .then(osmEntities => {
+        if (osmEntities && osmEntities.length > 0) {
+          setAreaAnalysisData(prev => {
+            if (!prev) return null;
+            return {
+              ...prev,
+              entities: [...localEntities, ...osmEntities],
+            };
+          });
+        }
+      })
+      .catch(err => console.warn("Background Overpass query warning:", err));
+  }, [airports, military, nuclear, earthquakes, conflicts, aircraft, satellites, ships]);
+
+  const handleSelectAreaEntity = React.useCallback((entity: MappedEntity) => {
+    setCameraTarget({
+      lat: entity.lat,
+      lon: entity.lon,
+      height: 25000.0,
+    });
+  }, []);
 
   // Globe visual settings
   const [showBorders] = useLocalStorage<boolean>("atlas_show_borders", true);
@@ -922,6 +1169,39 @@ function App() {
           setMissileLaunchCoord({ lat, lon });
           setIsMissilePlacementMode(false);
         }}
+        activeTool={activeDrawingTool}
+        selectedColor={drawingColor}
+        strokeWidth={drawingStrokeWidth}
+        drawings={drawings}
+        onAddDrawing={handleAddDrawing}
+        tacticalMarkers={tacticalMarkers}
+        onAddMarker={handleAddMarker}
+        selectedMarkerSymbol={selectedMarkerSymbol}
+        selectedMarkerLabel={_markerLabel}
+        selectedMarkerColor={_markerColor}
+        isPlacingMarker={isPlacingMarker}
+        onFinishPlacingMarker={() => setIsPlacingMarker(false)}
+        onCircleCompleted={handleCircleCompleted}
+        onCircleRadiusChange={setActiveCircleRadius}
+      />
+
+      {/* Floating Drawing Toolbar */}
+      <DrawingToolbar
+        activeTool={activeDrawingTool}
+        onSelectTool={setActiveDrawingTool}
+        selectedColor={drawingColor}
+        onChangeColor={setDrawingColor}
+        strokeWidth={drawingStrokeWidth}
+        onChangeStrokeWidth={setDrawingStrokeWidth}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onClearAll={handleClearAll}
+        canUndo={undoStack.length > 0}
+        canRedo={redoStack.length > 0}
+        drawingsCount={drawings.length}
+        markersCount={tacticalMarkers.length}
+        onOpenMarkerModal={() => setIsMarkerModalOpen(true)}
+        activeCircleRadius={activeCircleRadius}
       />
 
       {/* Floating Centered Header (ATLAS ONLY, small, no logo/dot) - No Background */}
@@ -1178,6 +1458,35 @@ function App() {
             </button>
           );
         })}
+        {/* Draw Mode & Tools Button */}
+        <button
+          onClick={() => {
+            if (activeDrawingTool) {
+              setActiveDrawingTool(null);
+            } else {
+              setActiveDrawingTool("pencil");
+            }
+          }}
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer ${activeDrawingTool
+              ? "text-emerald-400 bg-emerald-400/10 border border-emerald-500/30"
+              : "text-white/40 hover:text-emerald-400/70 hover:bg-white/5"
+            }`}
+          title="Drawing Mode & Tools"
+        >
+          <FiEdit3 className="w-4 h-4" />
+        </button>
+
+        {/* Tactical Markers Symbol Palette Button */}
+        <button
+          onClick={() => setIsMarkerModalOpen(true)}
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer ${isPlacingMarker
+              ? "text-emerald-400 bg-emerald-400/10 border border-emerald-500/30"
+              : "text-white/40 hover:text-emerald-400/70 hover:bg-white/5"
+            }`}
+          title="Tactical Map Symbols Palette"
+        >
+          <FiMapPin className="w-4 h-4" />
+        </button>
 
         {/* Measure Distance Button with Scale Icon */}
         <button
@@ -1231,11 +1540,24 @@ function App() {
           setRightActivePanel("news"); // Default back to news on selection clear
         }}
         onFlyToEntity={handleFlyToEntity}
+        areaAnalysisData={areaAnalysisData}
+        onSelectAreaEntity={handleSelectAreaEntity}
         newsArticles={newsArticles}
         liveStats={liveStats}
         loadingNews={loadingNews}
         mapStyle={mapStyle}
         setMapStyle={setMapStyle}
+      />
+
+      {/* Tactical Symbols Side Drawer (Drag & Drop + 1-Click Placement) */}
+      <TacticalSymbolDrawer
+        isOpen={isMarkerModalOpen}
+        onClose={() => setIsMarkerModalOpen(false)}
+        onSelectSymbolForClick={(symbol) => {
+          setSelectedMarkerSymbol(symbol);
+          setIsPlacingMarker(true);
+        }}
+        selectedSymbol={selectedMarkerSymbol}
       />
 
       {/* Floating Small Horizontal Legend Overlay just above the bottom clock bar - Bottom Left */}

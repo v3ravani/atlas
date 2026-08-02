@@ -24,17 +24,23 @@ import type {
   Ship,
   SearchResultItem
 } from "../../services/api";
+import { AreaAnalysisPanel } from "./AreaAnalysisPanel";
+import type { AreaAnalysisData } from "./AreaAnalysisPanel";
+import type { MappedEntity } from "../../services/overpassService";
 
 interface SidebarProps {
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  activePanel: "search" | "news" | "markets" | "alerts" | "details" | null;
+  activePanel: "search" | "news" | "markets" | "alerts" | "details" | "analysis" | null;
   onSelectSearchResult: (result: SearchResultItem) => void;
   // Selected Entity State
   selectedEntity: any | null;
   selectedEntityType: "Satellite" | "Aircraft" | "Airport" | "Military Installation" | "Nuclear Facility" | "Earthquake" | "Conflict Zone" | "Cctv" | "Intelligence" | "Cargo Ship" | "Naval Vessel" | "Data Center" | "Weather Station" | "CountryIntelligence" | "Oil Refinery" | "Marine Route" | null;
   onClearSelection: () => void;
   onFlyToEntity: () => void;
+  // Area Analysis Props
+  areaAnalysisData?: AreaAnalysisData | null;
+  onSelectAreaEntity?: (entity: MappedEntity) => void;
   // News & Stats
   newsArticles: NewsArticle[];
   liveStats: LiveStatistics | null;
@@ -53,6 +59,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   selectedEntityType,
   onClearSelection,
   onFlyToEntity,
+  areaAnalysisData,
+  onSelectAreaEntity,
   newsArticles,
   liveStats: _liveStats,
   loadingNews,
@@ -115,6 +123,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {activePanel === "news" && "Live Operations Feed"}
               {activePanel === "markets" && "Global Markets"}
               {activePanel === "alerts" && "Operations Log"}
+              {activePanel === "analysis" && "Area Analysis Target Scan"}
             </h2>
             <span className="text-[7px] text-white/30 uppercase tracking-widest font-mono mt-1">ATLAS-CORE // SECURE LINK ENGAGED</span>
           </div>
@@ -150,6 +159,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Scrollable Panel Area */}
         <div className="flex-1 overflow-y-auto space-y-5 pr-1">
+          {activePanel === "analysis" && (
+            <AreaAnalysisPanel
+              data={areaAnalysisData || null}
+              onSelectEntity={(entity) => onSelectAreaEntity && onSelectAreaEntity(entity)}
+            />
+          )}
+
           {activePanel === "details" && selectedEntity && (
             <div className="space-y-4">
               {selectedEntityType === "Satellite" && renderSatelliteDetails(selectedEntity as SatelliteDetail)}
